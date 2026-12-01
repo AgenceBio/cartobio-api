@@ -1,51 +1,39 @@
 #!/usr/bin/env node
-const fs = require('fs')
-const path = require('path')
 /**
- * Script de nettoyage des pdfs non utile depuis plus de 2 jours (déchet d'une mauvaise génération)
+ * Purge des PDF de plus de 2 jours :
+ *   - pdf/ : PDF intermédiaires de createPdfContent, pas tous supprimés après fusion (comportement d'origine du script)
+ *   - attestations : là où ATTESTATIONS_PRODUCTIONS_STORAGE les range (dossier local ou bucket S3)
+ * En S3, une règle de cycle de vie sur le préfixe peut remplacer la 2e partie, pas la 1re.
  */
-async function exit () {
-  process.exit(1)
-}
+const path = require('path')
+const config = require('../lib/config.js')
+const { checkConfig, purge, purgeLocalDirectory } = require('../lib/providers/attestations-storage.js')
 
-async function clearPDFS () {
+const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000
+const INTERMEDIATES_DIRECTORY = 'pdf'
+
+;(async function () {
   if (process.argv[2] === '-h' || process.argv[2] === '--help') {
-    console.log(
-      'Usage: node delete-pdf.js (-h|--help)'
-    )
+    console.log('Usage: node delete-pdf.js (-h|--help)')
     process.exit(0)
   }
 
   try {
-    fs.readdir('pdf', (err, files) => {
-      if (err) throw err
+    // conf. invalide (ex. STORAGE=S3) : on s'arrête au lieu de purger au mauvais endroit
+    checkConfig()
 
-      const now = Date.now()
-      const twoDaysInMs = 2 * 24 * 60 * 60 * 1000
+    const intermediates = await purgeLocalDirectory(INTERMEDIATES_DIRECTORY, TWO_DAYS_MS)
+    console.log(`${INTERMEDIATES_DIRECTORY}/ : ${intermediates} PDF intermédiaire(s) supprimé(s)`)
 
-      for (const file of files) {
-        if (file.toLowerCase().endsWith('.pdf')) {
-          const filePath = path.join('pdf', file)
-
-          fs.stat(filePath, (err, stats) => {
-            if (err) throw err
-            const fileAge = now - stats.mtime.getTime()
-
-            if (fileAge > twoDaysInMs) {
-              fs.unlink(filePath, (err) => {
-                if (err) throw err
-              })
-            }
-          })
-        }
-      }
-    })
+    // en local dans le même dossier : déjà fait ci-dessus
+    const sameDirectory = config.get('attestationsProductions.storage') === 'local' &&
+      path.resolve(config.get('attestationsProductions.directory')) === path.resolve(INTERMEDIATES_DIRECTORY)
+    if (!sameDirectory) {
+      const attestations = await purge(TWO_DAYS_MS)
+      console.log(`attestations : ${attestations} supprimée(s)`)
+    }
   } catch (e) {
     console.error(e)
-    await exit()
+    process.exit(1)
   }
-}
-
-(async function () {
-  await clearPDFS()
 })()

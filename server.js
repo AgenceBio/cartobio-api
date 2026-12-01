@@ -4,6 +4,8 @@
 const Sentry = require('@sentry/node')
 const config = require('./lib/config.js')
 config.validate({ allowed: 'strict' })
+// conf. du stockage des attestations (S3 incomplet => pas de démarrage)
+require('./lib/providers/attestations-storage.js').checkConfig()
 
 // https://github.com/getsentry/sentry-javascript/blob/8.0.0-alpha.5/docs/v8-node.md
 // Sentry error reporting setup
