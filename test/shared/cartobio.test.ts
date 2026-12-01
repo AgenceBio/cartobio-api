@@ -23,7 +23,6 @@ import records from '../fixtures/providers/records.json' with { type: 'json' }
 import recordToUpdate from '../fixtures/providers/records-to-update.json' with { type: 'json' }
 import parcelles from '../fixtures/providers/parcelles.json' with { type: 'json' }
 import otherParcelles from '../fixtures/providers/parcelles-aquacole-frontaliere.json' with { type: 'json' }
-/** TMP */
 import agencebioOperatorsApiResults from '../fixtures/providers/agence-bio-operateur-for-search.json' with { type: 'json' }
 import { evvClient, evvLookup, evvParcellaire } from '../../src/modules/imports/sources/douanes.js'
 import { readFileSync } from 'node:fs'
@@ -476,22 +475,20 @@ describe('createOrUpdateOperatorRecord', () => {
     }
 
     for (const parcelle of parcelles) {
-      featureCollection.features.push(
-        /** @type {Feature} */ {
-          type: 'Feature',
+      featureCollection.features.push({
+        type: 'Feature',
+        id: parcelle.id,
+        geometry: parcelle.geometry,
+        properties: {
           id: parcelle.id,
-          geometry: parcelle.geometry,
-          properties: {
-            id: parcelle.id,
-            BIO: 1,
-            cultures: parcelle.cultures,
-            conversion_niveau: EtatProduction.BIO,
-            NUMERO_I: '1',
-            NUMERO_P: '2',
-            PACAGE: ' 3'
-          }
+          BIO: 1,
+          cultures: parcelle.cultures,
+          conversion_niveau: EtatProduction.BIO,
+          NUMERO_I: '1',
+          NUMERO_P: '2',
+          PACAGE: ' 3'
         }
-      )
+      })
     }
 
     featureCollection.features[0]!.properties.cultures = [
@@ -610,22 +607,20 @@ describe('createOrUpdateOperatorRecord', () => {
     }
 
     for (const parcelle of parcelles) {
-      featureCollection.features.push(
-        /** @type {Feature} */ {
-          type: 'Feature',
+      featureCollection.features.push({
+        type: 'Feature',
+        id: parcelle.id,
+        geometry: parcelle.geometry,
+        properties: {
           id: parcelle.id,
-          geometry: parcelle.geometry,
-          properties: {
-            id: parcelle.id,
-            BIO: 1,
-            cultures: parcelle.cultures,
-            conversion_niveau: EtatProduction.BIO,
-            NUMERO_I: '1',
-            NUMERO_P: '2',
-            PACAGE: ' 3'
-          }
+          BIO: 1,
+          cultures: parcelle.cultures,
+          conversion_niveau: EtatProduction.BIO,
+          NUMERO_I: '1',
+          NUMERO_P: '2',
+          PACAGE: ' 3'
         }
-      )
+      })
     }
 
     featureCollection.features[0]!.properties.cultures = [
@@ -676,22 +671,20 @@ describe('createOrUpdateOperatorRecord', () => {
     }
 
     for (const parcelle of parcelles) {
-      featureCollection.features.push(
-        /** @type {Feature} */ {
-          type: 'Feature',
+      featureCollection.features.push({
+        type: 'Feature',
+        id: parcelle.id,
+        geometry: parcelle.geometry,
+        properties: {
           id: parcelle.id,
-          geometry: parcelle.geometry,
-          properties: {
-            id: parcelle.id,
-            BIO: 1,
-            cultures: parcelle.cultures,
-            conversion_niveau: EtatProduction.BIO,
-            NUMERO_I: '1',
-            NUMERO_P: '2',
-            PACAGE: ' 3'
-          }
+          BIO: 1,
+          cultures: parcelle.cultures,
+          conversion_niveau: EtatProduction.BIO,
+          NUMERO_I: '1',
+          NUMERO_P: '2',
+          PACAGE: ' 3'
         }
-      )
+      })
     }
 
     featureCollection.features[0]!.properties.cultures = [
@@ -746,22 +739,20 @@ describe('createOrUpdateOperatorRecord', () => {
     }
 
     for (const parcelle of parcelles) {
-      featureCollection.features.push(
-        /** @type {Feature} */ {
-          type: 'Feature',
+      featureCollection.features.push({
+        type: 'Feature',
+        id: parcelle.id,
+        geometry: parcelle.geometry,
+        properties: {
           id: parcelle.id,
-          geometry: parcelle.geometry,
-          properties: {
-            id: parcelle.id,
-            BIO: 1,
-            cultures: parcelle.cultures,
-            conversion_niveau: EtatProduction.BIO,
-            NUMERO_I: '1',
-            NUMERO_P: '2',
-            PACAGE: ' 3'
-          }
+          BIO: 1,
+          cultures: parcelle.cultures,
+          conversion_niveau: EtatProduction.BIO,
+          NUMERO_I: '1',
+          NUMERO_P: '2',
+          PACAGE: ' 3'
         }
-      )
+      })
     }
 
     featureCollection.features[0]!.properties.cultures = [
@@ -808,22 +799,20 @@ describe('createOrUpdateOperatorRecord', () => {
     }
 
     for (const parcelle of parcelles) {
-      featureCollection.features.push(
-        /** @type {Feature} */ {
-          type: 'Feature',
+      featureCollection.features.push({
+        type: 'Feature',
+        id: parcelle.id,
+        geometry: parcelle.geometry,
+        properties: {
           id: parcelle.id,
-          geometry: parcelle.geometry,
-          properties: {
-            id: parcelle.id,
-            BIO: 1,
-            cultures: parcelle.cultures,
-            conversion_niveau: EtatProduction.BIO,
-            NUMERO_I: '1',
-            NUMERO_P: '2',
-            PACAGE: ' 3'
-          }
+          BIO: 1,
+          cultures: parcelle.cultures,
+          conversion_niveau: EtatProduction.BIO,
+          NUMERO_I: '1',
+          NUMERO_P: '2',
+          PACAGE: ' 3'
         }
-      )
+      })
     }
 
     featureCollection.features[0]!.properties.cultures = [
@@ -862,44 +851,38 @@ describe('createOrUpdateOperatorRecord', () => {
     }
 
     for (const parcelle of parcelles) {
-      featureCollection.features.push(
-        /** @type {Feature} */ {
-          type: 'Feature',
+      featureCollection.features.push({
+        type: 'Feature',
+        id: parcelle.id,
+        geometry: parcelle.geometry,
+        properties: {
           id: parcelle.id,
-          geometry: parcelle.geometry,
-          properties: {
-            id: parcelle.id,
-            COMMUNE: null
-          }
+          COMMUNE: null
         }
-      )
+      })
     }
 
     // Existing parcelle commune should not be overridden
-    featureCollection.features.push(
-      /** @type {Feature} */ {
-        type: 'Feature',
+    featureCollection.features.push({
+      type: 'Feature',
+      id: 1,
+      geometry: otherParcelles[0]!.geometry,
+      properties: {
         id: 1,
-        geometry: otherParcelles[0]!.geometry,
-        properties: {
-          id: 1,
-          COMMUNE: null
-        }
+        COMMUNE: null
       }
-    )
+    })
 
     for (const parcelle of otherParcelles) {
-      featureCollection.features.push(
-        /** @type {Feature} */ {
-          type: 'Feature',
+      featureCollection.features.push({
+        type: 'Feature',
+        id: parcelle.id,
+        geometry: parcelle.geometry,
+        properties: {
           id: parcelle.id,
-          geometry: parcelle.geometry,
-          properties: {
-            id: parcelle.id,
-            COMMUNE: null
-          }
+          COMMUNE: null
         }
-      )
+      })
     }
 
     const result = await createOrUpdateOperatorRecord(asRecordInput({ ...record, parcelles: featureCollection }), {

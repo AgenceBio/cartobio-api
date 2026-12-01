@@ -71,7 +71,7 @@ describe('haveRightToUpdate()', () => {
   })
 
   describe('user from group 4 (OPERATOR)', () => {
-    test('record is a draft → op can change everything', async () => {
+    test('record is a draft, op can change everything', async () => {
       const request = {
         user: { id: 1, mainGroup: { id: 4, nom: 'Opérateur' } },
         record: { certification_state: 'OPERATOR_DRAFT' },
@@ -83,7 +83,7 @@ describe('haveRightToUpdate()', () => {
       expect(request.body.properties).toEqual({ NOM: 'a', surface: 12, comments: 'b' })
     })
 
-    test('record is not a draft → restricted fields only', async () => {
+    test('record is not a draft, restricted fields only', async () => {
       const request = {
         user: { id: 1, mainGroup: { id: 4, nom: 'Opérateur' } },
         record: { certification_state: 'CERTIFIED' },
@@ -99,7 +99,7 @@ describe('haveRightToUpdate()', () => {
       })
     })
 
-    test('record is not a draft → geometry change refused', async () => {
+    test('record is not a draft, geometry change refused', async () => {
       const request = {
         user: { id: 1, mainGroup: { id: 4, nom: 'Opérateur' } },
         record: { certification_state: 'CERTIFIED' },
@@ -109,7 +109,7 @@ describe('haveRightToUpdate()', () => {
       await expect(haveRightToUpdateAuditMiddleware(request)).rejects.toThrow(ForbiddenApiError)
     })
 
-    test('record is not a draft → geometry change in a feature collection refused', async () => {
+    test('record is not a draft, geometry change in a feature collection refused', async () => {
       const request = {
         user: { id: 1, mainGroup: { id: 4, nom: 'Opérateur' } },
         record: { certification_state: 'AUDITED' },
@@ -119,7 +119,7 @@ describe('haveRightToUpdate()', () => {
       await expect(haveRightToUpdateAuditMiddleware(request)).rejects.toThrow(ForbiddenApiError)
     })
 
-    test('record is not a draft → deletion refused', async () => {
+    test('record is not a draft, deletion refused', async () => {
       const request = {
         method: 'DELETE',
         user: { id: 1, mainGroup: { id: 4, nom: 'Opérateur' } },
@@ -130,7 +130,7 @@ describe('haveRightToUpdate()', () => {
       await expect(haveRightToUpdateAuditMiddleware(request)).rejects.toThrow(ForbiddenApiError)
     })
 
-    test('record is a draft → deletion allowed', async () => {
+    test('record is a draft, deletion allowed', async () => {
       const request = {
         method: 'DELETE',
         user: { id: 1, mainGroup: { id: 4, nom: 'Opérateur' } },
@@ -143,7 +143,7 @@ describe('haveRightToUpdate()', () => {
   })
 
   describe('user from group 8', () => {
-    test('record is CERTIFIED → restricted fields only', async () => {
+    test('record is CERTIFIED, restricted fields only', async () => {
       const request = {
         user: { id: 1, mainGroup: { id: 8 } },
         record: { certification_state: 'CERTIFIED' },
@@ -155,7 +155,7 @@ describe('haveRightToUpdate()', () => {
       expect(request.body.properties).toEqual({ NOM: 'a', commentaires: 'b' })
     })
 
-    test('record is PENDING → can change everything', async () => {
+    test('record is PENDING, can change everything', async () => {
       const request = {
         user: { id: 1, mainGroup: { id: 8 } },
         record: { certification_state: 'PENDING_CERTIFICATION' },
@@ -182,7 +182,7 @@ describe('haveRightToUpdate()', () => {
     }
     const superOc = { ...auditeur, mainGroup: { id: 3 }, groups: [{ id: 3, nom: 'Super OC' }] }
 
-    test('record of another OC → write refused', async () => {
+    test('record of another OC, write refused', async () => {
       const request = {
         method: 'PATCH',
         user: chargeCertification,
@@ -193,7 +193,7 @@ describe('haveRightToUpdate()', () => {
       await expect(haveRightToUpdateAuditMiddleware(request)).rejects.toThrow(ForbiddenApiError)
     })
 
-    test('record of another OC → read allowed', async () => {
+    test('record of another OC, read allowed', async () => {
       const request = {
         method: 'GET',
         user: chargeCertification,
@@ -203,7 +203,7 @@ describe('haveRightToUpdate()', () => {
       await expect(haveRightToUpdateAuditMiddleware(request)).resolves.toBeUndefined()
     })
 
-    test('auditor on a CERTIFIED record → restricted fields only, no deletion', async () => {
+    test('auditor on a CERTIFIED record, restricted fields only, no deletion', async () => {
       const request = {
         method: 'PATCH',
         user: auditeur,
@@ -219,7 +219,7 @@ describe('haveRightToUpdate()', () => {
       )
     })
 
-    test('super OC on a CERTIFIED record → no restriction', async () => {
+    test('super OC on a CERTIFIED record, no restriction', async () => {
       const request = {
         method: 'DELETE',
         user: superOc,
@@ -232,7 +232,7 @@ describe('haveRightToUpdate()', () => {
   })
 
   describe('user from another group', () => {
-    test('record is CERTIFIED → restricted fields only', async () => {
+    test('record is CERTIFIED, restricted fields only', async () => {
       const request = {
         user: { id: 1, mainGroup: { id: 5 } },
         record: { certification_state: 'CERTIFIED' },
@@ -245,7 +245,7 @@ describe('haveRightToUpdate()', () => {
     })
   })
 
-  test('group id is a string ("4") → filtering still applies', async () => {
+  test('group id is a string ("4"), filtering still applies', async () => {
     const request = {
       user: { id: 1, mainGroup: { id: '4', nom: 'Opérateur' } },
       record: { certification_state: 'CERTIFIED' },
@@ -267,7 +267,7 @@ describe('haveRightToUpdate() : transitions de certification_state', () => {
     organismeCertificateur: { id: 1, nom: 'OC' }
   }
 
-  test('OC : retour de PENDING_CERTIFICATION à AUDITED → autorisé', async () => {
+  test('OC : retour de PENDING_CERTIFICATION à AUDITED autorisé', async () => {
     await expect(
       haveRightToUpdateAuditMiddleware({
         user: ocUser,
@@ -277,7 +277,7 @@ describe('haveRightToUpdate() : transitions de certification_state', () => {
     ).resolves.toBeUndefined()
   })
 
-  test('OC : AUDITED directement à CERTIFIED → autorisé', async () => {
+  test('OC : AUDITED directement à CERTIFIED autorisé', async () => {
     await expect(
       haveRightToUpdateAuditMiddleware({
         user: ocUser,
@@ -287,7 +287,7 @@ describe('haveRightToUpdate() : transitions de certification_state', () => {
     ).resolves.toBeUndefined()
   })
 
-  test('OC : OPERATOR_DRAFT à PENDING_CERTIFICATION → autorisé', async () => {
+  test('OC : OPERATOR_DRAFT à PENDING_CERTIFICATION autorisé', async () => {
     await expect(
       haveRightToUpdateAuditMiddleware({
         user: ocUser,
@@ -297,7 +297,7 @@ describe('haveRightToUpdate() : transitions de certification_state', () => {
     ).resolves.toBeUndefined()
   })
 
-  test('OC : création directe en CERTIFIED → autorisé', async () => {
+  test('OC : création directe en CERTIFIED autorisé', async () => {
     await expect(
       haveRightToUpdateAuditMiddleware({
         user: ocUser,
@@ -307,7 +307,7 @@ describe('haveRightToUpdate() : transitions de certification_state', () => {
     ).resolves.toBeUndefined()
   })
 
-  test('admin : retour en arrière → autorisé', async () => {
+  test('admin : retour en arrière autorisé', async () => {
     await expect(
       haveRightToUpdateAuditMiddleware({
         user: { id: 1, mainGroup: { id: 1, nom: 'Admin' } },
@@ -321,7 +321,7 @@ describe('haveRightToUpdate() : transitions de certification_state', () => {
 describe('enforceAdminRole()', () => {
   const hook = enforceAdminRole()
 
-  test('admin (group 1) → allowed', async () => {
+  test('admin (group 1), allowed', async () => {
     await expect(
       hook(
         asFastifyRequest({
@@ -334,19 +334,19 @@ describe('enforceAdminRole()', () => {
     ).resolves.toBeUndefined()
   })
 
-  test('numeric group id 1 → allowed', async () => {
+  test('numeric group id 1, allowed', async () => {
     await expect(
       hook(asFastifyRequest({ user: { id: 1, mainGroup: { id: 1, nom: 'Admin' } } }))
     ).resolves.toBeUndefined()
   })
 
-  test.each(['2', '4', '8'])('group %s → 403', async (id) => {
+  test.each(['2', '4', '8'])('group %s, 403', async (id) => {
     await expect(hook(asFastifyRequest({ user: buildUser({ mainGroup: { id, nom: '' } }) }))).rejects.toThrow(
       ForbiddenApiError
     )
   })
 
-  test('no user → 403', async () => {
+  test('no user, 403', async () => {
     await expect(hook(asFastifyRequest({ user: null }))).rejects.toThrow(ForbiddenApiError)
   })
 })
@@ -357,18 +357,18 @@ describe('enforceAnyFastifyDecorator()', () => {
     reply: unknown
   ) => Promise<void>
 
-  test('user set → allowed', async () => {
+  test('user set, allowed', async () => {
     await expect(hook(asFastifyRequest({ user: buildUser() }), reply)).resolves.toBeUndefined()
     expect(reply.header).toHaveBeenCalledWith('X-Api-Version', expect.anything())
   })
 
-  test('organismeCertificateur set → allowed', async () => {
+  test('organismeCertificateur set, allowed', async () => {
     await expect(
       hook(asFastifyRequest({ user: null, organismeCertificateur: { id: 1 } }), reply)
     ).resolves.toBeUndefined()
   })
 
-  test('nothing set → rejected', async () => {
+  test('nothing set, rejected', async () => {
     await expect(hook(asFastifyRequest({ user: null }), reply)).rejects.toThrow(InvalidCredentialsApiError)
   })
 })
@@ -382,11 +382,11 @@ describe('enforceOperator()', () => {
     vi.mocked(fetchUserOperators).mockReset()
   })
 
-  test('missing param → NotFound', async () => {
+  test('missing param, NotFound', async () => {
     await expect(hook(asFastifyRequest({ params: {}, user: null }))).rejects.toThrow(NotFoundApiError)
   })
 
-  test('operator user (group 4) owning the numeroBio → allowed', async () => {
+  test('operator user (group 4) owning the numeroBio, allowed', async () => {
     vi.mocked(fetchUserOperators).mockResolvedValue({ operators: [{ numeroBio: 99999 }] } as never)
     const request = asFastifyRequest({
       params: { numeroBio: '99999' },
@@ -399,7 +399,7 @@ describe('enforceOperator()', () => {
     expect(request.operator).toBe(operator)
   })
 
-  test('operator user (group 4) not owning the numeroBio → Forbidden', async () => {
+  test('operator user (group 4) not owning the numeroBio, Forbidden', async () => {
     vi.mocked(fetchUserOperators).mockResolvedValue({
       operators: [{ numeroBio: '11111' }]
     } as never)
@@ -410,7 +410,7 @@ describe('enforceOperator()', () => {
     expect(fetchOperatorByNumeroBio).not.toHaveBeenCalled()
   })
 
-  test('OC user → no ownership check', async () => {
+  test('OC user, no ownership check', async () => {
     const request = asFastifyRequest({ params: { numeroBio: '99999' }, user: buildOcUser() })
 
     await hook(request)
@@ -419,7 +419,7 @@ describe('enforceOperator()', () => {
     expect(request.operator).toBe(operator)
   })
 
-  test('unknown operator → NotFound', async () => {
+  test('unknown operator, NotFound', async () => {
     vi.mocked(fetchOperatorByNumeroBio).mockRejectedValue(notFound)
 
     await expect(hook(asFastifyRequest({ params: { numeroBio: '99999' }, user: buildOcUser() }))).rejects.toThrow(
@@ -439,7 +439,7 @@ describe('enforceRecordAndOperator()', () => {
     queryFn.mockReset()
   })
 
-  test('unknown record → NotFound', async () => {
+  test('unknown record, NotFound', async () => {
     queryFn.mockResolvedValue(null)
 
     await expect(
@@ -456,7 +456,7 @@ describe('enforceRecordAndOperator()', () => {
     expect(queryFn).toHaveBeenCalledWith(RECORD_ID, user)
   })
 
-  test('OC owning the record → keeps audit_notes', async () => {
+  test('OC owning the record, keeps audit_notes', async () => {
     queryFn.mockResolvedValue(buildNormalizedRecord({ oc_id: 1, audit_notes: 'notes' }))
     const request = asFastifyRequest({
       params: { recordId: RECORD_ID },
@@ -470,7 +470,7 @@ describe('enforceRecordAndOperator()', () => {
     expect(request.operator).toBe(operator)
   })
 
-  test('OC not owning the record → audit_notes removed', async () => {
+  test('OC not owning the record, audit_notes removed', async () => {
     queryFn.mockResolvedValue(buildNormalizedRecord({ oc_id: 2, audit_notes: 'notes' }))
     const request = asFastifyRequest({
       params: { recordId: RECORD_ID },
@@ -483,7 +483,7 @@ describe('enforceRecordAndOperator()', () => {
     expect(request.record?.audit_notes).toBeNull()
   })
 
-  test('operator user (group 4) → audit_notes removed', async () => {
+  test('operator user (group 4), audit_notes removed', async () => {
     queryFn.mockResolvedValue(buildNormalizedRecord({ oc_id: 1, audit_notes: 'notes' }))
     vi.mocked(fetchUserOperators).mockResolvedValue({ operators: [{ numeroBio: 99999 }] } as never)
     const request = asFastifyRequest({
@@ -497,7 +497,7 @@ describe('enforceRecordAndOperator()', () => {
     expect(request.record?.audit_notes).toBeNull()
   })
 
-  test('unknown operator → NotFound', async () => {
+  test('unknown operator, NotFound', async () => {
     queryFn.mockResolvedValue(buildNormalizedRecord())
     vi.mocked(fetchOperatorByNumeroBio).mockRejectedValue(notFound)
 
@@ -515,7 +515,7 @@ describe('enforceOperatorAccess()', () => {
     vi.mocked(hasRecordForOc).mockReset().mockResolvedValue(false)
   })
 
-  test('no OC (operator user) → allowed', async () => {
+  test('no OC (operator user), allowed', async () => {
     await expect(
       hook(
         asFastifyRequest({
@@ -526,7 +526,7 @@ describe('enforceOperatorAccess()', () => {
     ).resolves.toBeUndefined()
   })
 
-  test('OC of the operator → allowed', async () => {
+  test('OC of the operator, allowed', async () => {
     await expect(
       hook(
         asFastifyRequest({
@@ -537,7 +537,7 @@ describe('enforceOperatorAccess()', () => {
     ).resolves.toBeUndefined()
   })
 
-  test('OC of the operator but NON ENGAGEE → rejected', async () => {
+  test('OC of the operator but NON ENGAGEE, rejected', async () => {
     const operator = buildOperator({
       organismeCertificateur: { id: 1 },
       notifications: buildNotification({ etatCertification: 'NON ENGAGEE' })
@@ -546,7 +546,7 @@ describe('enforceOperatorAccess()', () => {
     await expect(hook(asFastifyRequest({ user: ocUser, operator }))).rejects.toThrow(UnauthorizedApiError)
   })
 
-  test('OC of the record → allowed', async () => {
+  test('OC of the record, allowed', async () => {
     const request = asFastifyRequest({
       user: ocUser,
       operator: buildOperator({ organismeCertificateur: { id: 2 } }),
@@ -556,7 +556,7 @@ describe('enforceOperatorAccess()', () => {
     await expect(hook(request)).resolves.toBeUndefined()
   })
 
-  test('previous OC of the operator → allowed', async () => {
+  test('previous OC of the operator, allowed', async () => {
     vi.mocked(hasRecordForOc).mockResolvedValue(true)
 
     await expect(
@@ -569,7 +569,7 @@ describe('enforceOperatorAccess()', () => {
     ).resolves.toBeUndefined()
   })
 
-  test('other OC → rejected', async () => {
+  test('other OC, rejected', async () => {
     await expect(
       hook(
         asFastifyRequest({
@@ -592,11 +592,11 @@ describe('enforceOperatorAccess()', () => {
 })
 
 describe('checkCertification()', () => {
-  test('no user → allowed', () => {
+  test('no user, allowed', () => {
     expect(() => checkCertification(asFastifyRequest({ user: null }))).not.toThrow()
   })
 
-  test('operator user (no OC) → allowed', () => {
+  test('operator user (no OC), allowed', () => {
     expect(() =>
       checkCertification(
         asFastifyRequest({
@@ -607,7 +607,7 @@ describe('checkCertification()', () => {
     ).not.toThrow()
   })
 
-  test('OC of the operator → allowed', () => {
+  test('OC of the operator, allowed', () => {
     expect(() =>
       checkCertification(
         asFastifyRequest({
@@ -618,7 +618,7 @@ describe('checkCertification()', () => {
     ).not.toThrow()
   })
 
-  test('other OC → rejected', () => {
+  test('other OC, rejected', () => {
     expect(() =>
       checkCertification(
         asFastifyRequest({
@@ -629,7 +629,7 @@ describe('checkCertification()', () => {
     ).toThrow(UnauthorizedApiError)
   })
 
-  test('certification ARRETEE → rejected', () => {
+  test('certification ARRETEE, rejected', () => {
     const operator = buildOperator({
       organismeCertificateur: { id: 1 },
       notifications: buildNotification({ etatCertification: 'ARRETEE' })

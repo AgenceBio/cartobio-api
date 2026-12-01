@@ -39,7 +39,7 @@ Afin de répondre à la problématique des traitements longs et coûteux en ress
 
 ### MAJ Octobre 2026
 
-Chaque appel transmet **un seul parcellaire** : le corps de la requête est un objet JSON (`numeroBio`, `numeroClient`, `dateAudit`, `parcelles`…), et non plus un tableau ou une suite de parcellaires. Pour envoyer plusieurs opérateurs, faire un appel par opérateur.
+Chaque appel transmet **un seul parcellaire** : le corps de la requête est un objet JSON (`numeroBio`, `numeroClient`, `dateAudit`, `parcelles`...), et non plus un tableau ou une suite de parcellaires. Pour envoyer plusieurs opérateurs, faire un appel par opérateur.
 
 Conséquences :
 
@@ -61,15 +61,15 @@ le chemin `/api/oc/check-token`.
 
 #### Codes HTTP
 
-| Code HTTP | Message HTTP            | Signification                                                                                                             |
-| --------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `202`     | `Accepted`              | Les données d'entrée sont validées et le processus d'import va se lancer.                                                 |
-| `400`     | `Bad Request`           | Le fichier JSON est invalide ou certaines données sont incorrectes et donc le traitement ne se lancera pas.               |
-| `401`     | `Unauthorized`          | Le jeton d'`Authorization` est manquant, refusé par le portail de l'Agence Bio, ou révoqué.                               |
-| `404`     | `Not Found`             | L'appel utilise un autre verbe HTTP que `POST` (route inconnue).                                                          |
-| `413`     | `Payload Too Large`     | Le corps de la requête dépasse 50 Mo.                                                                                     |
-| `500`     | `Internal Server Error` | Une erreur inattendue s'est produite de notre côté — un bug doit être résolu pour qu'une nouvelle requête puisse aboutir. |
-| `502`     | `Bad Gateway`           | Le portail de l'Agence Bio n'a pas pu vérifier le jeton (indisponible) : réessayer plus tard.                             |
+| Code HTTP | Message HTTP            | Signification                                                                                                            |
+| --------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `202`     | `Accepted`              | Les données d'entrée sont validées et le processus d'import va se lancer.                                                |
+| `400`     | `Bad Request`           | Le fichier JSON est invalide ou certaines données sont incorrectes et donc le traitement ne se lancera pas.              |
+| `401`     | `Unauthorized`          | Le jeton d'`Authorization` est manquant, refusé par le portail de l'Agence Bio, ou révoqué.                              |
+| `404`     | `Not Found`             | L'appel utilise un autre verbe HTTP que `POST` (route inconnue).                                                         |
+| `413`     | `Payload Too Large`     | Le corps de la requête dépasse 50 Mo.                                                                                    |
+| `500`     | `Internal Server Error` | Une erreur inattendue s'est produite de notre côté. Un bug doit être résolu pour qu'une nouvelle requête puisse aboutir. |
+| `502`     | `Bad Gateway`           | Le portail de l'Agence Bio n'a pas pu vérifier le jeton (indisponible) : réessayer plus tard.                            |
 
 #### Réponse
 
@@ -111,7 +111,7 @@ Chaque entrée de `listeProblemes` :
 | `code`      | string | code d'erreur (voir tableau des cas d'erreur)                       |
 | `message`   | string | message d'erreur détaillé                                           |
 
-> `listeProblemes` est peuplé lors de la **validation initiale**, avant le traitement asynchrone du job. Il ne contient que des anomalies de type `erreur` empêchant le traitement d'un opérateur. Les `warning` n'apparaissent pas ici — ils sont disponibles uniquement dans le résultat du job (`GET /api/v3/import/jobs/:id`).
+> `listeProblemes` est peuplé lors de la **validation initiale**, avant le traitement asynchrone du job. Il ne contient que des anomalies de type `erreur` empêchant le traitement d'un opérateur. Les `warning` n'apparaissent pas ici : ils sont disponibles uniquement dans le résultat du job (`GET /api/v3/import/jobs/:id`).
 
 ```json
 {
@@ -136,7 +136,7 @@ Si le JSON est invalide, ou s'il ne contient pas de tableau `parcelles`, aucun j
   "statusCode": 400,
   "code": "INVALID_API_REQUEST",
   "error": "Bad Request",
-  "message": "Requête invalide — parcelles : Entrée invalide : tableau attendu, indéfini reçu",
+  "message": "Requête invalide - parcelles : Entrée invalide : tableau attendu, indéfini reçu",
   "details": [
     {
       "location": "body",
@@ -157,7 +157,7 @@ Si le JSON est invalide, ou s'il ne contient pas de tableau `parcelles`, aucun j
 | Numéro bio sans activité de production | `NOT_PRODUCTION`     | `Numéro bio sans notification liée à une activité de production` |
 | Aucun organisme certificateur          | `NO_OC`              | `Aucun organisme certificateur pour ce numéro bio.`              |
 | Numéro client ne correspond pas        | `OC_MISMATCH`        | `Numéro client différent`                                        |
-| Json mal formaté                       | —                    | `Le fichier JSON est invalide.`                                  |
+| Json mal formaté                       | -                    | `Le fichier JSON est invalide.`                                  |
 
 ##### Validation des dates du parcellaire
 
@@ -221,7 +221,7 @@ Retourne l'état courant d'un job d'import.
 
 Le champ `result` contient le détail du traitement.
 
-**`errors`** : tableau d'objets à 3 éléments `[numeroBio, message, code]`. Chaque entrée correspond à une anomalie bloquante — la parcelle concernée n'est **pas** importée.
+**`errors`** : tableau d'objets à 3 éléments `[numeroBio, message, code]`. Chaque entrée correspond à une anomalie bloquante : la parcelle concernée n'est **pas** importée.
 
 | Chemin      | Type   | Description                                |
 | ----------- | ------ | ------------------------------------------ |
@@ -229,7 +229,7 @@ Le champ `result` contient le détail du traitement.
 | `message`   | string | message d'erreur détaillé                  |
 | `code`      | string | code d'erreur (voir tableau de validation) |
 
-**`warnings`** : tableau de tableau à 2 éléments `[numeroBio, warnings[]]`. Chaque entrée correspond à une anomalie non-bloquante — la parcelle concernée est importée.
+**`warnings`** : tableau de tableau à 2 éléments `[numeroBio, warnings[]]`. Chaque entrée correspond à une anomalie non-bloquante : la parcelle concernée est importée.
 
 Chaque objet dans le tableau `warnings` :
 
@@ -239,7 +239,7 @@ Chaque objet dans le tableau `warnings` :
 | `code`      | string | code d'avertissement (voir tableau de validation) |
 | `message`   | string | message détaillé                                  |
 
-> Un même `numeroBio` peut apparaître à la fois dans `numeroBioValid` et avoir des entrées dans `warning` — ses parcelles ont été importées malgré les avertissements.
+> Un même `numeroBio` peut apparaître à la fois dans `numeroBioValid` et avoir des entrées dans `warning` : ses parcelles ont été importées malgré les avertissements.
 
 ```json
 {

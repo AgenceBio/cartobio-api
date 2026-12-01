@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { booleanQuery, opt, text, textOrNumber } from './helpers.js'
 import { isoDateSchema, isoDateTimeSchema } from './common.js'
 import { operatorFilterSchema } from './operators.js'
+import { AttestationsProductionsType } from '../enums.js'
 
 export const exportPdfParamsSchema = z.object({
   numeroBio: z.string().meta({ description: "Numéro bio de l'opérateur" }),
@@ -61,9 +62,27 @@ export const exportPdfErrorResponseSchema = z.object({
   message: z.string().meta({ description: "Raison de l'échec de la génération" })
 })
 
+export const verifyPdfResponseSchema = z.discriminatedUnion('authentique', [
+  z.object({
+    authentique: z
+      .literal(true)
+      .meta({ description: 'Le PDF est identique, octet pour octet, à un PDF généré par CartoBio' }),
+    numeroBio: z.number().meta({ description: "Numéro bio de l'opérateur" }),
+    type: z.enum(AttestationsProductionsType).meta({ description: "Type d'attestation" }),
+    createdAt: isoDateTimeSchema.meta({ description: 'Date de génération' }),
+    plusRecent: z
+      .boolean()
+      .meta({ description: "Aucune attestation de même type n'a été générée depuis pour cet opérateur" })
+  }),
+  z.object({
+    authentique: z.literal(false).meta({ description: 'PDF inconnu de CartoBio ou modifié après génération' })
+  })
+])
+
 export type ExportPdfParams = z.infer<typeof exportPdfParamsSchema>
 export type ExportPdfQuery = z.infer<typeof exportPdfQuerySchema>
 export type ExportParcellaireBody = z.infer<typeof exportParcellaireBodySchema>
 export type ExportParcellaireResponse = z.infer<typeof exportParcellaireResponseSchema>
 export type ExportPdfResponse = z.infer<typeof exportPdfResponseSchema>
+export type VerifyPdfResponse = z.infer<typeof verifyPdfResponseSchema>
 export type ExportPdfErrorResponse = z.infer<typeof exportPdfErrorResponseSchema>

@@ -32,7 +32,9 @@ const BATCH_SIZE = 500
 const geometry = (column: string): string =>
   `encode(ST_AsEWKB(ST_Multi(ST_CollectionExtract(ST_SetSRID(${column}, 4326), 3))), 'hex')`
 
-const RECORDS = 'cartobio_operators o'
+const area = (column: string): string => `ST_Area(ST_MakeValid(${column})::geography)`
+
+const RECORDS = `(SELECT * FROM cartobio_operators WHERE numerobio ~ '^\\d+$') o`
 
 const PARCELLES = `(
   SELECT p.*,
@@ -115,7 +117,7 @@ const STEPS: Step[] = [
   {
     table: 'parcellaires',
     extract: `
-      SELECT record_id, numerobio::int AS numero_bio,
+      SELECT record_id, numerobio::bigint AS numero_bio,
         coalesce(oc_id, (
           SELECT o2.oc_id FROM cartobio_operators o2
           WHERE o2.numerobio = o.numerobio AND o2.oc_id IS NOT NULL
@@ -123,7 +125,8 @@ const STEPS: Step[] = [
         )) AS oc_id,
         certification_state AS certification_etat, certification_date_debut, certification_date_fin,
         audit_date, annee_reference_controle, audit_notes AS audit_notes_certif,
-        audit_demandes AS audit_demandes_operateur, version_name AS version_nom, mixite,
+        audit_demandes AS audit_demandes_operateur, coalesce(nullif(trim(version_name), ''),
+          'Version créée le ' || to_char(coalesce(created_at, updated_at, now()), 'DD/MM/YYYY')) AS version_nom, mixite,
         coalesce(created_at, updated_at, now()) AS created_at,
         coalesce(updated_at, created_at, now()) AS updated_at,
         date_derniere_notif::timestamptz AS date_derniere_notif,
@@ -199,7 +202,7 @@ const STEPS: Step[] = [
       SELECT record_id, id,
         CASE WHEN commune IN (SELECT code FROM ${COMMUNES}) THEN commune END AS commune,
         encode(ST_AsEWKB(largest.polygon), 'hex') AS geometry,
-        round((ST_Area(largest.polygon::geography) / 10000)::numeric, 4) AS surface_ha,
+        round((${area('largest.polygon')} / 10000)::numeric, 4) AS surface_ha,
         conversion_niveau, engagement_date, commentaire AS commentaire_operateur,
         auditeur_notes AS auditeur_notes_parcelles, from_parcelles, name, numero_pacage, numero_ilot_pac,
         numero_parcelle_pac AS numero_parcelles_pac, reference_cadastre, code_culture_pac, code_precision_pac,
@@ -209,7 +212,7 @@ const STEPS: Step[] = [
       CROSS JOIN LATERAL (
         SELECT part.geom AS polygon
         FROM ST_Dump(ST_CollectionExtract(ST_SetSRID(p.geometry, 4326), 3)) part
-        ORDER BY ST_Area(part.geom::geography) DESC
+        ORDER BY ${area('part.geom')} DESC
         LIMIT 1
       ) largest
     `,
@@ -279,7 +282,7 @@ const STEPS: Step[] = [
   },
   ...['consultes', 'epingles'].map((name): Step => ({
     table: `operateurs_${name}`,
-    extract: `SELECT numerobio::int AS numero_bio, user_id::text AS user_id, coalesce(created_at, now()) AS created_at FROM operateurs_${name}`
+    extract: `SELECT numerobio::bigint AS numero_bio, user_id::text AS user_id, coalesce(created_at, now()) AS created_at FROM operateurs_${name}`
   })),
   {
     table: 'parcelles_controles',
@@ -422,15 +425,15 @@ async function lossReport(source: Db): Promise<Row[]> {
 async function truncatedParcellesReport(source: Db): Promise<string | null> {
   const { rows } = await source.execute<Row>(`
     SELECT record_id, o.numerobio, p.id, ST_NumGeometries(polygons) AS polygones,
-      round((ST_Area(polygons::geography) / 10000)::numeric, 4) AS surface_totale_ha,
-      round((ST_Area(largest.polygon::geography) / 10000)::numeric, 4) AS surface_conservee_ha,
-      round(((ST_Area(polygons::geography) - ST_Area(largest.polygon::geography)) / 10000)::numeric, 4) AS surface_perdue_ha
+      round((${area('polygons')} / 10000)::numeric, 4) AS surface_totale_ha,
+      round((${area('largest.polygon')} / 10000)::numeric, 4) AS surface_conservee_ha,
+      round(((${area('polygons')} - ${area('largest.polygon')}) / 10000)::numeric, 4) AS surface_perdue_ha
     FROM (SELECT p.*, ST_CollectionExtract(ST_SetSRID(p.geometry, 4326), 3) AS polygons FROM ${PARCELLES}) p
     JOIN ${RECORDS} USING (record_id)
     CROSS JOIN LATERAL (
       SELECT part.geom AS polygon
       FROM ST_Dump(p.polygons) part
-      ORDER BY ST_Area(part.geom::geography) DESC
+      ORDER BY ${area('part.geom')} DESC
       LIMIT 1
     ) largest
     WHERE ST_NumGeometries(p.polygons) > 1
@@ -465,7 +468,7 @@ try {
     await target.execute(`TRUNCATE ${STEPS.map(({ table }) => `"${table}"`).join(', ')} CASCADE`)
   }
 
-  console.log('Copie des données…')
+  console.log('Copie des données...')
   await source.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
   await target.execute('BEGIN')
   console.table(await lossReport(source))

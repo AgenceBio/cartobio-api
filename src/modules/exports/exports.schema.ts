@@ -3,7 +3,8 @@ import {
   exportParcellaireResponseSchema,
   exportPdfParamsSchema,
   exportPdfQuerySchema,
-  exportPdfResponseSchema
+  exportPdfResponseSchema,
+  verifyPdfResponseSchema
 } from '@agencebio/cartobio-types'
 import {
   apiError,
@@ -46,10 +47,23 @@ export const exportParcellaireSchema = withSchema(protectedWithToken({ oc: true,
   tags: [TAGS.EXPORTS],
   summary: "Exporter les parcellaires des opérateurs de l'OC",
   description:
-    "Une ligne par parcellaire (surfaces par niveau de conversion, dates d'audit et de certification…), pour les opérateurs correspondant à la recherche et aux filtres.",
+    "Une ligne par parcellaire (surfaces par niveau de conversion, dates d'audit et de certification...), pour les opérateurs correspondant à la recherche et aux filtres.",
   body: exportParcellaireBodySchema,
   response: {
     ...commonErrorResponses,
     200: exportParcellaireResponseSchema.meta({ description: 'Une ligne par parcellaire' })
+  }
+})
+
+export const verifyPdfSchema = withSchema(protectedWithToken({ admin: true }), {
+  operationId: 'verifyAttestationProduction',
+  tags: [TAGS.EXPORTS],
+  summary: "Vérifier l'authenticité d'une attestation PDF",
+  description:
+    'Réservé aux administrateurs. PDF envoyé en multipart. Authentique si son empreinte SHA-256 correspond à un PDF généré par CartoBio : toute modification du fichier le rend non reconnu.',
+  response: {
+    ...commonErrorResponses,
+    200: verifyPdfResponseSchema.meta({ description: 'Résultat de la vérification' }),
+    400: apiError('Fichier absent ou trop volumineux')
   }
 })

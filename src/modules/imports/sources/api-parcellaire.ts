@@ -25,7 +25,7 @@ import { normalizeEtatProduction } from '../../../shared/outputs/record.js'
 import { parsePacDetailsFromComment, fetchOperatorByNumeroBio } from '../../../clients/agence-bio.client.js'
 import type { FeatureError, ImportWarning, ParsedRecord, RecordError } from '../imports.types.js'
 import { logger } from '../../../config/logger.js'
-import { BadGatewayApiError, getResponseStatusCode } from '../../../shared/errors.js'
+import { BadGatewayApiError, getErrorMessage, getResponseStatusCode } from '../../../shared/errors.js'
 
 function formatParcelleName(parcelle: InputApiParcelleBody): string {
   const ilot = parcelle.numeroIlot != null ? String(parcelle.numeroIlot) : null
@@ -237,7 +237,7 @@ export async function parseAPIParcellaire(
         if (!parsed.success) throw new Error(parsed.error.issues[0]?.message)
         coordinates = parsed.data
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error)
+        const message = getErrorMessage(error)
         featureErrors.push(buildFeatureError(parcelle, 'champ geom incorrect : ' + message, ImportLogCode.INVALID_GEOM))
         return null
       }
@@ -247,7 +247,7 @@ export async function parseAPIParcellaire(
       try {
         resPolygon = polygon(coordinates, properties, { id })
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error)
+        const message = getErrorMessage(error)
         featureErrors.push(buildFeatureError(parcelle, 'champ geom incorrect : ' + message, ImportLogCode.INVALID_GEOM))
       }
 

@@ -40,7 +40,7 @@ export const operatorFilterSchema = z.object({
 })
 
 export const certificationSearchBodySchema = z.strictObject({
-  input: z.string().meta({ description: 'Texte recherché (nom, numéro bio, numéro client, SIRET…)' }),
+  input: z.string().meta({ description: 'Texte recherché (nom, numéro bio, numéro client, SIRET...)' }),
   page: z.int().min(1).default(1).meta({ description: 'Numéro de page (à partir de 1)' }),
   limit: z.int().min(1).max(100).default(7).meta({ description: "Nombre d'opérateurs par page (100 maximum)" }),
   filter: operatorFilterSchema.optional()
@@ -80,7 +80,7 @@ export const pinResponseSchema = z.object({
 })
 
 export const operatorNotificationSchema = z.looseObject({
-  etatCertification: text('État de certification : `ENGAGEE`, `ENGAGEE FUTUR`, `ARRETEE`, `NON ENGAGEE`…'),
+  etatCertification: text('État de certification : `ENGAGEE`, `ENGAGEE FUTUR`, `ARRETEE`, `NON ENGAGEE`...'),
   status: text('Statut de la notification'),
   organismeCertificateurId: opt(z.number(), "Identifiant de l'OC de la notification"),
   numeroClient: text("Numéro client de l'opérateur chez l'OC"),
@@ -142,7 +142,7 @@ export const recordSummarySchema = z.looseObject({
   updated_at: z.string().meta({ description: 'Date de dernière modification' }),
   oc_id: z.number().nullable().meta({ description: "Identifiant de l'OC ayant créé le parcellaire" }),
   mixite: mixiteSchema.nullable().meta({ description: 'Mixité du parcellaire' }),
-  metadata: z.record(z.string(), z.unknown()).meta({ description: "Métadonnées (source de l'import…)" }),
+  metadata: z.record(z.string(), z.unknown()).meta({ description: "Métadonnées (source de l'import...)" }),
   parcelles: z.union([z.string(), z.number()]).meta({ description: 'Nombre de parcelles' }),
   surface: z.number().nullable().meta({ description: 'Surface totale en m², en projection légale' }),
   geojson: opt(z.unknown(), 'FeatureCollection simplifiée des parcelles')

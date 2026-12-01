@@ -176,7 +176,7 @@ export const createRecordBodySchema = recordInfosBodySchema.extend({
     })
   )
     .optional()
-    .meta({ description: "Métadonnées de l'import (source, provenance…)" }),
+    .meta({ description: "Métadonnées de l'import (source, provenance...)" }),
   version_name: z
     .string()
     .max(255)
@@ -189,7 +189,7 @@ export const createRecordBodySchema = recordInfosBodySchema.extend({
     .nullish()
     .transform((importPrevious) => importPrevious ?? undefined)
     .meta({
-      description: 'Recopie les données (cultures, conversion, nom…) des parcelles du parcellaire `recordId`'
+      description: 'Recopie les données (cultures, conversion, nom...) des parcelles du parcellaire `recordId`'
     }),
   recordId: z
     .string()
@@ -321,7 +321,7 @@ export const recordInfosSchema = z.looseObject({
   audit_demandes: z.string().nullable().meta({ description: "Demandes formulées lors de l'audit" }),
   audit_history: z.array(historyEntrySchema).meta({ description: 'Historique des événements' }),
   mixite: mixiteSchema.nullable().meta({ description: "Mixité de l'exploitation" }),
-  metadata: z.record(z.string(), z.unknown()).meta({ description: "Métadonnées (source de l'import…)" })
+  metadata: z.record(z.string(), z.unknown()).meta({ description: "Métadonnées (source de l'import...)" })
 })
 
 export const normalizedRecordSchema = recordInfosSchema.extend({

@@ -2,6 +2,7 @@ import { createInsertSchema, createUpdateSchema } from 'drizzle-orm/zod'
 import { z } from 'zod'
 import {
   attestationsProduction,
+  empreintesPdf,
   operateursConsultes,
   operateursEpingles,
   parcellesControles
@@ -42,6 +43,19 @@ export const createAttestationProductionSchema = createInsertSchema(attestations
 export const updateAttestationProductionSchema = createUpdateSchema(attestationsProduction)
   .pick({
     status: true
+  })
+  .strict()
+
+export const createEmpreintePdfSchema = createInsertSchema(empreintesPdf, {
+  hash: (schema) => schema.regex(/^[0-9a-f]{64}$/),
+  numeroBio: (schema) => schema.int().positive()
+})
+  .pick({
+    hash: true,
+    recordId: true,
+    numeroBio: true,
+    type: true,
+    path: true
   })
   .strict()
 

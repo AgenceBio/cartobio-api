@@ -1,7 +1,7 @@
 import {
+  bigint,
   foreignKey,
   index,
-  integer,
   primaryKey,
   text,
   timestamp,
@@ -36,10 +36,23 @@ export const attestationsProduction = cartobio.table(
   ]
 )
 
+export const empreintesPdf = cartobio.table(
+  'empreintes_pdf',
+  {
+    hash: varchar('hash', { length: 64 }).primaryKey(),
+    recordId: uuid('record_id').notNull(),
+    numeroBio: bigint('numero_bio', { mode: 'number' }).notNull(),
+    type: productionAttestationType('type').notNull(),
+    path: varchar('path', { length: 1_024 }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+  },
+  (table) => [index('empreintes_pdf_record_id_type_idx').on(table.recordId, table.type, table.createdAt)]
+)
+
 export const operateursConsultes = cartobio.table(
   'operateurs_consultes',
   {
-    numeroBio: integer('numero_bio').notNull(),
+    numeroBio: bigint('numero_bio', { mode: 'number' }).notNull(),
     userId: varchar('user_id', { length: 255 }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
   },
@@ -49,7 +62,7 @@ export const operateursConsultes = cartobio.table(
 export const operateursEpingles = cartobio.table(
   'operateurs_epingles',
   {
-    numeroBio: integer('numero_bio').notNull(),
+    numeroBio: bigint('numero_bio', { mode: 'number' }).notNull(),
     userId: varchar('user_id', { length: 255 }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
   },

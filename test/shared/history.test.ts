@@ -162,7 +162,7 @@ describe('createNewEvent()', () => {
       )
     ).toMatchObject({ ...expectation, type: EventType.FEATURE_DELETE })
 
-    // Terminer l’audit : utilisateur + date
+    // Terminer l'audit : utilisateur + date
     expect(
       createNewEvent(
         EventType.CERTIFICATION_STATE_CHANGE,
@@ -184,7 +184,7 @@ describe('createNewEvent()', () => {
       )
     ).toMatchObject({ ...expectation, type: EventType.CERTIFICATION_STATE_CHANGE })
 
-    // Changement sur le parcellaire : modification de culture, date d’engagement, statut de conversion : utilisateur + date
+    // Changement sur le parcellaire : modification de culture, date d'engagement, statut de conversion : utilisateur + date
     expect(
       createNewEvent(
         EventType.FEATURE_COLLECTION_UPDATE,

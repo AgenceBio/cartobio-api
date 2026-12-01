@@ -91,7 +91,7 @@ export const inputApiRecordBodySchema = z
   })
   .meta({
     description:
-      'Un parcellaire (`numeroBio`, `numeroClient`, `dateAudit`, `parcelles`…). Les champs obligatoires sont contrôlés après réception et signalés dans `listeProblemes`.'
+      'Un parcellaire (`numeroBio`, `numeroClient`, `dateAudit`, `parcelles`...). Les champs obligatoires sont contrôlés après réception et signalés dans `listeProblemes`.'
   })
 
 export const outputApiCultureSchema = z.looseObject({

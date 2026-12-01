@@ -12,10 +12,8 @@ import {
 } from '../../database/validations/imports.js'
 import type { ImportStatus } from '../../database/validations/imports.js'
 import { logger } from '../../config/logger.js'
+import { getErrorMessage } from '../../shared/errors.js'
 
-/**
- * Seule passe de validation : le validItem retourné contient le record déjà parsé et prêt pour l'insert.
- */
 export async function collectValidationResult(
   payload: unknown,
   { organismeCertificateur }: { organismeCertificateur: OrganismeCertificateur },
@@ -50,11 +48,6 @@ export async function collectValidationResult(
   return { errors: [], validItem: { record, numeroBio, warnings: warnings ?? [] } }
 }
 
-/**
- * Insère en base de données l'enregistrement déjà validé.
- * Ne refait aucune validation métier : collecte uniquement les warnings post-insert
- * (corrections géométriques) et met à jour le job.
- */
 async function parcellaireValidItemToDb(
   { record, numeroBio, warnings }: ValidItem,
   jobId: number
@@ -117,7 +110,7 @@ async function parcellaireValidItemToDb(
     if (apiError.code === 'INVALID_API_REQUEST' || apiError.code === 'MISSING_GEOMETRY') {
       dbErrors.push({
         numeroBio: record.numerobio,
-        message: apiError.message || 'Erreur de validation lors de l’import.',
+        message: apiError.message || "Erreur de validation lors de l'import.",
         code: apiError.code === 'MISSING_GEOMETRY' ? ImportLogCode.MISSING_GEOM : ImportLogCode.DB_ERROR
       })
       numeroBioError.push(record.numerobio)
@@ -235,15 +228,10 @@ export async function updateImportJobStatus(
 export async function failImportJob(jobId: number, error: unknown): Promise<void> {
   await repository.updateImportJobError(jobId, {
     name: error instanceof Error ? error.name : String(error),
-    message: error instanceof Error ? error.message : String(error)
+    message: getErrorMessage(error)
   })
 }
 
-/**
- * Exécute la phase d'insert d'un job : reçoit le validItem déjà validé,
- * fait uniquement l'insert en base et collecte les warnings post-insert.
- * Appelé en fire-and-forget après la réponse au client.
- */
 export async function processFullJob(jobId: number, validItem: ValidItem): Promise<void> {
   await updateImportJobStatus(jobId, importStatusEnumSchema.enum.PENDING)
   try {

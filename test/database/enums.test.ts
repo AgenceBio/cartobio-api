@@ -6,7 +6,7 @@ describe('enums partagés avec le front', () => {
   test.each([
     ['ImportJobResult', ImportJobResult, importJobResult.enumValues],
     ['ImportJobEtat', ImportJobEtat, importJobEtat.enumValues]
-  ])('%s du package correspond exactement à l’enum PostgreSQL', (_, packageEnum, dbValues) => {
+  ])("%s du package correspond à l'enum PostgreSQL", (_, packageEnum, dbValues) => {
     expect(new Set(Object.values(packageEnum))).toEqual(new Set(dbValues))
   })
 

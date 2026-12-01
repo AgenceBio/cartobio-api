@@ -36,7 +36,7 @@ export const cartobioUserSchema = z.looseObject({
   nom: z.string(),
   prenom: z.string(),
   mainGroup: userGroupSchema.meta({
-    description: 'Groupe principal : `1` admin, `2` OC, `4` opérateur…'
+    description: 'Groupe principal : `1` admin, `2` OC, `4` opérateur...'
   }),
   groups: z.array(userGroupSchema),
   organismeCertificateur: organismeCertificateurSchema.optional()

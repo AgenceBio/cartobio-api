@@ -46,7 +46,7 @@ describe('attestations de production', () => {
     expect(await findValidAttestationProduction(RECORD, COMPLET)).toBeNull()
   })
 
-  test('marque en erreur les générations interrompues depuis plus d’une heure', async () => {
+  test("marque en erreur les générations interrompues depuis plus d'une heure", async () => {
     await updateAttestationsProductions(RECORD, STARTED, COMPLET)
     await updateAttestationsProductions(RECORD, STARTED, PACCOMPLET)
     await updateAttestationsProductions(CERTIFIED, GENERATED, COMPLET, '/tmp/b.pdf')

@@ -40,11 +40,11 @@ Il est possible de spécifier des filtres pour obtenir les données d'une versio
 
 | Paramètre                | Type     | Description                                                                                            | Numero bio | ALL |
 | ------------------------ | -------- | ------------------------------------------------------------------------------------------------------ | ---------- | --- |
-| `anneeAudit`             | `string` | Année de l'audit                                                                                       | ✅         | ✅  |
-| `statut`                 | `string` | Statut de certification ([cf. statuts de certification](#valeurs-possibles--statuts-de-certification)) | ✅         | ✅  |
-| `anneeReferenceControle` | `number` | Année de référence du contrôle                                                                         | ❌         | ✅  |
-| `limit`                  | `number` | Nombre de résultat à retourner                                                                         | ❌         | ✅  |
-| `start`                  | `number` | Index du premier résultat à retourner (offset de pagination)                                           | ❌         | ✅  |
+| `anneeAudit`             | `string` | Année de l'audit                                                                                       | Oui        | Oui |
+| `statut`                 | `string` | Statut de certification ([cf. statuts de certification](#valeurs-possibles--statuts-de-certification)) | Oui        | Oui |
+| `anneeReferenceControle` | `number` | Année de référence du contrôle                                                                         | Non        | Oui |
+| `limit`                  | `number` | Nombre de résultat à retourner                                                                         | Non        | Oui |
+| `start`                  | `number` | Index du premier résultat à retourner (offset de pagination)                                           | Non        | Oui |
 
 Les paramètres optionnels limit et start permettent de définir une pagination des résultats. `limit` vaut 100 par défaut et 1000 au maximum ; le lien `_links.next` donne la page suivante.
 
@@ -72,14 +72,14 @@ curl -H 'Accept: application/json' \
 
 #### Codes HTTP
 
-| Code HTTP | Message HTTP            | Signification                                                                                                             |
-| --------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `200`     | `OK`                    | Tout s'est bien passé.                                                                                                    |
-| `400`     | `Bad Request`           | Paramètre de requête invalide.                                                                                            |
-| `401`     | `Unauthorized`          | Le jeton d'`Authorization` est manquant, refusé ou révoqué, ou l'opérateur n'est pas (ou plus) client de cet OC.          |
-| `404`     | `Not Found`             | Opérateur inconnu, aucun parcellaire trouvé pour ce numéro bio, ou verbe HTTP autre que `GET` (route inconnue).           |
-| `500`     | `Internal Server Error` | Une erreur inattendue s'est produite de notre côté — un bug doit être résolu pour qu'une nouvelle requête puisse aboutir. |
-| `502`     | `Bad Gateway`           | Le portail de l'Agence Bio n'a pas pu vérifier le jeton (indisponible) : réessayer plus tard.                             |
+| Code HTTP | Message HTTP            | Signification                                                                                                            |
+| --------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `200`     | `OK`                    | Tout s'est bien passé.                                                                                                   |
+| `400`     | `Bad Request`           | Paramètre de requête invalide.                                                                                           |
+| `401`     | `Unauthorized`          | Le jeton d'`Authorization` est manquant, refusé ou révoqué, ou l'opérateur n'est pas (ou plus) client de cet OC.         |
+| `404`     | `Not Found`             | Opérateur inconnu, aucun parcellaire trouvé pour ce numéro bio, ou verbe HTTP autre que `GET` (route inconnue).          |
+| `500`     | `Internal Server Error` | Une erreur inattendue s'est produite de notre côté. Un bug doit être résolu pour qu'une nouvelle requête puisse aboutir. |
+| `502`     | `Bad Gateway`           | Le portail de l'Agence Bio n'a pas pu vérifier le jeton (indisponible) : réessayer plus tard.                            |
 
 En cas de statut `200`, un objet JSON représentant l'opérateur, son parcellaire et son statut de certification.
 
@@ -212,7 +212,7 @@ Exemple de fichier JSON relatif à un audit de 1 parcelles avec 1 culture perman
         "id": 45742,
         "geometry": {
           "type": "Polygon",
-          "coordinates": […]
+          "coordinates": [...]
         },
         "properties": {
           "id": 45742,

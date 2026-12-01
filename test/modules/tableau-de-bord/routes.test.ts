@@ -56,7 +56,7 @@ describe('GET /api/v3/tdb-api/*', () => {
     expect(service.getGeneralKpi).not.toHaveBeenCalled()
   })
 
-  test('enveloppe les KPI dans data, avec l’OC du jeton d’API', async () => {
+  test("enveloppe les KPI dans data, avec l'OC du jeton d'API", async () => {
     const kpi = { totalEnvoyes: 10, totalValides: 8, totalRejetes: 2, anomaliePlusFrequente: null }
     vi.mocked(service.getGeneralKpi).mockResolvedValueOnce(kpi)
 
@@ -69,7 +69,7 @@ describe('GET /api/v3/tdb-api/*', () => {
     expect(service.getGeneralKpi).toHaveBeenCalledWith({ from: '2026-01-01', to: '2026-01-31' }, 999)
   })
 
-  test('utilise l’OC de l’utilisateur CartoBio', async () => {
+  test("utilise l'OC de l'utilisateur CartoBio", async () => {
     vi.mocked(service.getTableauBilan).mockResolvedValueOnce({
       data: [],
       meta: { total: 0, page: 1, limit: 20 }

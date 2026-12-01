@@ -4,8 +4,9 @@ import AdmZip from 'adm-zip'
 import config from '../../config/env.js'
 import { fetchOperatorByNumeroBio } from '../../clients/agence-bio.client.js'
 import { AttestationsProductionsStatus, AttestationsProductionsType } from '@agencebio/cartobio-types'
-import type { ExportParcellaireBody, ExportParcellaireResponse } from '@agencebio/cartobio-types'
-import type { ArchiveOperator, ExportRow, PdfParcelle } from './exports.types.js'
+import type { ExportParcellaireBody, ExportParcellaireResponse, VerifyPdfResponse } from '@agencebio/cartobio-types'
+import type { ArchiveOperator, EmpreintePdf, ExportRow, PdfParcelle } from './exports.types.js'
+import { empreintePdf } from './exports.utils.js'
 import { getAllParcelles } from './pdf-utils.js'
 import { createPdfContent } from './pdf-content.js'
 import * as repository from './exports.repository.js'
@@ -136,15 +137,27 @@ export async function* generatePDF(
     const pdfs = await createPdfContent(numeroBio, recordId, parcelles, operator, pac || zip)
     const directory = config.get('attestationsProductions.directory')
     const version = Date.now()
+    const documents: Uint8Array[] = []
+    const empreintes: EmpreintePdf[] = []
     for (const [index, pdf] of pdfs.entries()) {
       const filename = path.resolve(directory, `${recordId}_${pac || zip ? 'PAC' : 'complet'}_${index}_${version}.pdf`)
-      await fs.promises.writeFile(filename, await pdf.save())
+      const document = await pdf.save()
+      await fs.promises.writeFile(filename, document)
       paths.push(filename)
+      documents.push(document)
+      empreintes.push({
+        hash: empreintePdf(document),
+        recordId,
+        numeroBio: Number(numeroBio),
+        type: types[index] as AttestationsProductionsType,
+        path: filename
+      })
     }
+    await repository.insertEmpreintesPdf(empreintes)
     await updateProductions(recordId, AttestationsProductionsStatus.GENERATED, types, paths)
-    const [pdf] = pdfs
-    if (!pdf) throw new Error(`Aucun PDF généré pour le parcellaire ${recordId}`)
-    return zip ? archivePdfs(paths, operator) : pdf.saveAsBase64()
+    const [document] = documents
+    if (!document) throw new Error(`Aucun PDF généré pour le parcellaire ${recordId}`)
+    return zip ? archivePdfs(paths, operator) : Buffer.from(document).toString('base64')
   } catch (error) {
     await updateProductions(recordId, AttestationsProductionsStatus.ERROR, types)
     await Promise.all(paths.map((filePath) => fs.promises.rm(filePath, { force: true })))
@@ -154,6 +167,10 @@ export async function* generatePDF(
     pdfsInProgress.delete(lockKey)
     if (hasSlot) releasePdfSlot()
   }
+}
+
+export async function verifyPdf(document: Buffer): Promise<VerifyPdfResponse> {
+  return (await repository.findEmpreintePdf(empreintePdf(document))) ?? { authentique: false }
 }
 
 export async function deleteRecordAttestations(recordId: string): Promise<void> {

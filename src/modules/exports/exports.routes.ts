@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
-import { exportPdfSchema, exportParcellaireSchema } from './exports.schema.js'
+import { exportPdfSchema, exportParcellaireSchema, verifyPdfSchema } from './exports.schema.js'
 import * as service from './exports.service.js'
 import { requireOcUser, requireRecord } from '../../shared/request.js'
 import { InvalidRequestApiError, NotFoundApiError } from '../../shared/errors.js'
@@ -34,6 +34,13 @@ export default async function exportRoutes(fastify: FastifyInstance): Promise<vo
     if (typeof document !== 'string') throw new Error('Le document généré est invalide')
     reply.header('Content-Type', 'application/zip')
     return reply.code(200).send(document)
+  })
+
+  app.post('/api/v2/pdf/verify', verifyPdfSchema, async (request) => {
+    const data = await request.file({ limits: { fileSize: 20 * 1024 * 1024 } })
+    if (!data) throw new InvalidRequestApiError('Aucun fichier transmis.')
+
+    return service.verifyPdf(await data.toBuffer())
   })
 
   app.post('/api/v2/exportParcellaire', exportParcellaireSchema, async (request, reply) => {

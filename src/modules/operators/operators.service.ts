@@ -132,7 +132,7 @@ export async function findControlBodyOperators({
   if (filter?.pinned === true) {
     pinnedOperators = await getPinnedOperators(userId)
   }
-  // we search by input — all operators comes hydrated from the Agence Bio API
+  // we search by input, all operators comes hydrated from the Agence Bio API
   // all we have then to do is to recoup with record states
   // pagination is software-based
   return Promise.all([
@@ -183,7 +183,6 @@ export async function findControlBodyOperators({
             states = states.filter((state) => state.annee_reference_controle === filter.anneeReferenceCertification)
           }
 
-          // Aucun parcellaire sur l'année de reference
           if (states.length === 0 && !statutParcellaire.includes('NONE')) {
             return false
           }

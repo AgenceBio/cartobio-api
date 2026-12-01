@@ -7,7 +7,7 @@ COPY packages/cartobio-types/package.json ./packages/cartobio-types/package.json
 
 # gdal-async : on Debian (glibc), the pre-built binary is downloaded, no compilation needed
 # https://www.npmjs.com/package/gdal-async#user-content-unit-tested-platforms-with-pre-built-binaries
-# Note: no arm64 pre-built binary for Node 24 -> on arm64, add python3 make g++ to the build stages
+# No arm64 pre-built binary for Node 24 -> on arm64, add python3 make g++ to the build stages
 FROM node-base AS build
 RUN npm ci
 COPY tsconfig.base.json tsconfig.json tsconfig.build.json ./

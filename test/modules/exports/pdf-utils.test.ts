@@ -22,7 +22,7 @@ vi.mock('../../../src/modules/exports/exports.repository.js', () => ({
 }))
 
 describe('getOptimalZoom', () => {
-  test('calcule le zoom optimal selon l’axe le plus contraignant', () => {
+  test("calcule le zoom optimal selon l'axe le plus contraignant", () => {
     expect(getOptimalZoom(100, 50, 800, 600)).toBe(1)
     expect(getOptimalZoom(0.01, 0.01, 800, 600)).toBe(14)
     expect(getOptimalZoom(0.02, 0.001, 800, 600)).toBe(14)
@@ -338,7 +338,7 @@ describe('mergeAndAddFooter', () => {
     expect(result).toBe(mockMergedPdf)
   })
 
-  it('conserve les fichiers sources si la suppression n’est pas demandée', async () => {
+  it("conserve les fichiers sources si la suppression n'est pas demandée", async () => {
     await mergeAndAddFooter(['doc1.pdf', 'doc2.pdf'], 'TestName', false)
 
     expect(fs.unlinkSync).not.toHaveBeenCalled()

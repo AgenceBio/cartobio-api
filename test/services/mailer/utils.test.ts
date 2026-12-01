@@ -71,7 +71,7 @@ describe('getLastWeekDates', () => {
     ['un mercredi', new Date(2026, 10, 4, 12), '2026-10-26', '2026-11-01'],
     ['un lundi', new Date(2026, 10, 2, 12), '2026-10-26', '2026-11-01'],
     ['un dimanche', new Date(2026, 10, 8, 12), '2026-10-26', '2026-11-01'],
-    ['un changement de mois et d’année', new Date(2026, 0, 7, 12), '2025-12-29', '2026-01-04']
+    ["un changement de mois et d'année", new Date(2026, 0, 7, 12), '2025-12-29', '2026-01-04']
   ])('retourne le lundi et le dimanche de la semaine précédente pour %s', (_, now, dateDebut, dateFin) => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(now)

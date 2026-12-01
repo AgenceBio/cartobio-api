@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { eq, sql } from 'drizzle-orm'
 import type { SQL } from 'drizzle-orm'
 import { toIsoDate } from '@agencebio/cartobio-types'
@@ -12,4 +13,8 @@ export function sansDateParDefaut(date: string | null): IsoDate | null {
 export function surfaceHa(niveau?: ConversionNiveau): SQL<number> {
   const filtre = niveau ? sql` FILTER (WHERE ${eq(parcelles.conversionNiveau, niveau)})` : sql``
   return sql`ROUND(COALESCE(SUM(${parcelles.surfaceHa})${filtre}, 0), 2)`.mapWith(Number)
+}
+
+export function empreintePdf(document: Uint8Array): string {
+  return createHash('sha256').update(document).digest('hex')
 }

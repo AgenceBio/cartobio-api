@@ -22,7 +22,7 @@ const EventTypeRules: Array<(event: { eventType: EventType; record: NormalizedRe
   ({ eventType: type, record }) => type === EventType.FEATURE_CREATE && hasBeenAudited(record.certification_state),
   // [AUDITED] Suppression de parcelle
   ({ eventType: type, record }) => type === EventType.FEATURE_DELETE && hasBeenAudited(record.certification_state),
-  // [*] Terminer l’audit
+  // [*] Terminer l'audit
   // [*] Envoi du parcellaire pour certification
   // [*] Certification du parcellaire
   ({ eventType: type }) => type === EventType.CERTIFICATION_STATE_CHANGE,

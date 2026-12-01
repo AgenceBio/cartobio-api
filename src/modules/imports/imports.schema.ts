@@ -65,7 +65,7 @@ export const convertAnyGeoSchema = withSchema(protectedWithToken({ exchange: tru
   operationId: 'convertGeographicalFile',
   tags: [TAGS.IMPORT],
   summary: 'Convertir un fichier géographique en GeoJSON',
-  description: 'Tout format lu par GDAL (GeoJSON, KML, GPKG, Shapefile zippé…), envoyé en multipart.',
+  description: 'Tout format lu par GDAL (GeoJSON, KML, GPKG, Shapefile zippé...), envoyé en multipart.',
   response: featureCollectionResponse
 })
 

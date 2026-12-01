@@ -35,7 +35,7 @@ describe('getStreaksSuspectes', () => {
     expect(getStreaksSuspectes(envois('VALID', 'VALID', null, 'VALID', 'VALID', null, null, null, null))).toEqual([])
   })
 
-  it('retourne toutes les séries suspectes distinctes, dans l’ordre', () => {
+  it("retourne toutes les séries suspectes distinctes, dans l'ordre", () => {
     const result = getStreaksSuspectes(
       envois('VALID', 'VALID', 'VALID', 'VALID', 'VALID', 'REJECTED', 'ERROR', 'REJECTED', 'ERROR')
     )

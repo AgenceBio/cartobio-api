@@ -1,5 +1,7 @@
 import type { CartoBioCulture, IsoDate, IsoDateTime } from '@agencebio/cartobio-types'
+import type { z } from 'zod'
 import type { parcellaires, parcelles } from '../../database/schema/index.js'
+import type { createEmpreintePdfSchema } from '../../database/validations/activites.js'
 
 type Parcellaire = typeof parcellaires.$inferSelect
 type Parcelle = typeof parcelles.$inferSelect
@@ -7,6 +9,8 @@ type Parcelle = typeof parcelles.$inferSelect
 export type AttestationProduction = {
   path: string
 }
+
+export type EmpreintePdf = z.input<typeof createEmpreintePdfSchema>
 
 export type ArchiveOperator = {
   annee_reference_controle: number | string | null

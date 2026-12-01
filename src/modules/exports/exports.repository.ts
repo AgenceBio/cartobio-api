@@ -1,8 +1,10 @@
-import { and, asc, count, eq, gt, inArray, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm'
+import { and, asc, count, eq, gt, inArray, isNotNull, isNull, lt, lte, ne, notExists, or, sql } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/pg-core'
 import { db } from '../../database/database.js'
 import {
   attestationsProduction,
   communes,
+  empreintesPdf,
   organismeCertificateur,
   parcellaires,
   parcellairesMetadata,
@@ -16,12 +18,14 @@ import type {
 } from '@agencebio/cartobio-types'
 import {
   createAttestationProductionSchema,
+  createEmpreintePdfSchema,
   productionAttestationStatusEnumSchema,
   updateAttestationProductionSchema
 } from '../../database/validations/activites.js'
 import { sansDateParDefaut, surfaceHa } from './exports.utils.js'
 import { isoTimestamp } from '../../shared/parcellaires/parcellaires.utils.js'
-import type { AttestationProduction, ExportRow, PdfParcelle, PdfRecord } from './exports.types.js'
+import type { AttestationProduction, EmpreintePdf, ExportRow, PdfParcelle, PdfRecord } from './exports.types.js'
+import type { VerifyPdfResponse } from '@agencebio/cartobio-types'
 
 export async function updateAttestationsProductions(
   recordId: string,
@@ -78,17 +82,70 @@ export async function failInterruptedAttestationsProductions(): Promise<number> 
 }
 
 export async function findKeptAttestationsPaths(): Promise<string[]> {
-  const rows = await db
-    .select({ path: attestationsProduction.path })
-    .from(attestationsProduction)
-    .where(
-      and(
-        isNotNull(attestationsProduction.path),
-        eq(attestationsProduction.status, productionAttestationStatusEnumSchema.enum.generated)
+  const versions = db
+    .select({
+      path: empreintesPdf.path,
+      rang: sql<number>`row_number() over (partition by ${empreintesPdf.recordId}, ${empreintesPdf.type} order by ${empreintesPdf.createdAt} desc)`.as(
+        'rang'
       )
+    })
+    .from(empreintesPdf)
+    .as('versions')
+  const rows = await db
+    .select({ path: versions.path })
+    .from(versions)
+    .where(lte(versions.rang, 2))
+    .union(
+      db
+        .select({ path: sql<string>`${attestationsProduction.path}`.as('path') })
+        .from(attestationsProduction)
+        .where(
+          and(
+            isNotNull(attestationsProduction.path),
+            eq(attestationsProduction.status, productionAttestationStatusEnumSchema.enum.generated)
+          )
+        )
     )
 
   return rows.flatMap(({ path }) => (path ? [path] : []))
+}
+
+export async function insertEmpreintesPdf(empreintes: EmpreintePdf[]): Promise<void> {
+  for (const empreinte of empreintes) {
+    const values = createEmpreintePdfSchema.parse(empreinte)
+    await db
+      .insert(empreintesPdf)
+      .values(values)
+      .onConflictDoUpdate({ target: empreintesPdf.hash, set: { path: values.path, createdAt: sql`now()` } })
+  }
+}
+
+export async function findEmpreintePdf(
+  hash: string
+): Promise<Extract<VerifyPdfResponse, { authentique: true }> | null> {
+  const recentes = alias(empreintesPdf, 'recentes')
+  const [empreinte] = await db
+    .select({
+      numeroBio: empreintesPdf.numeroBio,
+      type: empreintesPdf.type,
+      createdAt: isoTimestamp(empreintesPdf.createdAt),
+      plusRecent: sql<boolean>`${notExists(
+        db
+          .select({ hash: recentes.hash })
+          .from(recentes)
+          .where(
+            and(
+              eq(recentes.numeroBio, empreintesPdf.numeroBio),
+              eq(recentes.type, empreintesPdf.type),
+              gt(recentes.createdAt, empreintesPdf.createdAt)
+            )
+          )
+      )}`
+    })
+    .from(empreintesPdf)
+    .where(eq(empreintesPdf.hash, hash))
+
+  return empreinte ? { authentique: true, ...empreinte } : null
 }
 
 export async function deleteAttestationsProductions(recordId: string): Promise<void> {

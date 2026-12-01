@@ -42,7 +42,8 @@ vi.mock('../../../src/modules/exports/pdf-content.js', () => ({
 vi.mock('../../../src/modules/exports/exports.repository.js', () => ({
   updateAttestationsProductions: vi.fn(),
   findValidAttestationProduction: vi.fn(),
-  findPdfRecord: vi.fn()
+  findPdfRecord: vi.fn(),
+  insertEmpreintesPdf: vi.fn()
 }))
 
 describe('Generation du PDF', () => {
@@ -237,7 +238,7 @@ describe('Generation du PDF', () => {
     expect(repository.updateAttestationsProductions).toHaveBeenCalledTimes(2)
     expect(repository.findPdfRecord).toHaveBeenCalledTimes(1)
 
-    expect(res).toEqual('save-as-base-64')
+    expect(res).toEqual(Buffer.from('save').toString('base64'))
   })
 
   it('on ne regenere pas le pdf si il existe deja', async () => {
@@ -311,7 +312,7 @@ describe('Generation du PDF', () => {
     expect(repository.updateAttestationsProductions).toHaveBeenCalledTimes(2)
     expect(repository.findPdfRecord).toHaveBeenCalledTimes(1)
 
-    expect(res).toEqual('save-as-base-64')
+    expect(res).toEqual(Buffer.from('save').toString('base64'))
   })
 
   it("regenere le pdf si le fichier n'existe pas malgré la ligne en BDD", async () => {
@@ -360,7 +361,7 @@ describe('Generation du PDF', () => {
     expect(repository.updateAttestationsProductions).toHaveBeenCalledTimes(2)
     expect(repository.findPdfRecord).toHaveBeenCalledTimes(1)
 
-    expect(res).toEqual('save-as-base-64')
+    expect(res).toEqual(Buffer.from('save').toString('base64'))
   })
 
   it('libère le verrou après une régénération due à un fichier absent', async () => {
@@ -380,7 +381,7 @@ describe('Generation du PDF', () => {
     for (let i = 0; i < 2; i++) {
       const gen = exportPdf.generatePDF('123', UUID)
       expect((await gen.next()).value).toEqual(3)
-      expect((await gen.next()).value).toEqual('save-as-base-64')
+      expect((await gen.next()).value).toEqual(Buffer.from('save').toString('base64'))
     }
   })
 
@@ -402,6 +403,6 @@ describe('Generation du PDF', () => {
 
     await expect(exportPdf.generatePDF('123', UUID).next()).rejects.toThrow('déjà en cours')
 
-    expect((await first.next()).value).toEqual('save-as-base-64')
+    expect((await first.next()).value).toEqual(Buffer.from('save').toString('base64'))
   })
 })

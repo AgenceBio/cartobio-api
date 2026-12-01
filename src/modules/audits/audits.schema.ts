@@ -122,7 +122,7 @@ export const createRecordSchema = withSchema(
     response: {
       ...commonErrorResponses,
       200: normalizedRecordSchema.meta({ description: 'Parcellaire créé, avec ses parcelles' }),
-      400: apiError('Données invalides (géométrie, dates de certification…)'),
+      400: apiError('Données invalides (géométrie, dates de certification...)'),
       404: apiError('Opérateur introuvable')
     }
   }
@@ -195,7 +195,7 @@ export const createFeaturesFromOtherSchema = withSchema(recordRoute(), {
   tags: [TAGS.PARCELLES],
   summary: 'Remplacer des parcelles par de nouvelles',
   description:
-    'Les parcelles `from` sont supprimées et les nouvelles parcelles les référencent comme origine (découpage, fusion…).',
+    'Les parcelles `from` sont supprimées et les nouvelles parcelles les référencent comme origine (découpage, fusion...).',
   body: createFeaturesFromOtherBodySchema,
   response: recordResponse
 })

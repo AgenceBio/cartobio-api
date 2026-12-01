@@ -117,7 +117,7 @@ describe('parseAnyGeographicalArchive', () => {
   })
 
   test('refuse un fichier illisible', async () => {
-    await expect(parseAnyGeographicalArchive(upload('ceci n’est pas un fichier géographique'))).rejects.toMatchObject({
+    await expect(parseAnyGeographicalArchive(upload("ceci n'est pas un fichier géographique"))).rejects.toMatchObject({
       statusCode: 400,
       message: 'Format de fichier non-reconnu.'
     })

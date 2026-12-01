@@ -48,7 +48,7 @@ CREATE TABLE "cartobio"."territoires" (
 --> statement-breakpoint
 CREATE TABLE "cartobio"."parcellaires" (
 	"record_id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-	"numero_bio" integer NOT NULL,
+	"numero_bio" bigint NOT NULL,
 	"oc_id" integer,
 	"numero_client" varchar,
 	"certification_etat" "cartobio"."certification_type" NOT NULL,
@@ -99,7 +99,7 @@ CREATE TABLE "cartobio"."parcelle_cultures" (
 	"code_culture_import" varchar(64),
 	"surface" numeric(12,4),
 	"unit" varchar(20),
-	"variete" varchar(255),
+	"variete" text,
 	"date_semis" date,
 	"commentaire" text,
 	"position" smallint DEFAULT 0 NOT NULL,
@@ -154,14 +154,14 @@ CREATE TABLE "cartobio"."attestations_production" (
 );
 --> statement-breakpoint
 CREATE TABLE "cartobio"."operateurs_consultes" (
-	"numero_bio" integer,
+	"numero_bio" bigint,
 	"user_id" varchar(255),
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "operateurs_consultes_pkey" PRIMARY KEY("numero_bio","user_id")
 );
 --> statement-breakpoint
 CREATE TABLE "cartobio"."operateurs_epingles" (
-	"numero_bio" integer,
+	"numero_bio" bigint,
 	"user_id" varchar(255),
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "operateurs_epingles_pkey" PRIMARY KEY("numero_bio","user_id")

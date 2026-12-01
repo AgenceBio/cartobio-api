@@ -32,7 +32,7 @@ describe('encodeAuthState / decodeAuthState', () => {
 
   test.each([
     ['sans partie encodée', 'nonce'],
-    ['avec un contenu qui n’est pas du JSON', `nonce.${Buffer.from('pas du json').toString('base64url')}`],
+    ["avec un contenu qui n'est pas du JSON", `nonce.${Buffer.from('pas du json').toString('base64url')}`],
     ['avec un JSON null', encode(null)],
     ['avec des propriétés mal typées', encode({ mode: 1 })]
   ])('rejette un état %s', (_, state) => {

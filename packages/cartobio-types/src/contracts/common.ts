@@ -106,7 +106,7 @@ export const ifUnmodifiedSinceHeadersSchema = z.looseObject({
     .string()
     .refine((value) => !Number.isNaN(Date.parse(value)), { message: 'Date invalide' })
     .optional()
-    .meta({ description: 'Date de dernière lecture du parcellaire, refuse la modification s’il a changé depuis' })
+    .meta({ description: "Date de dernière lecture du parcellaire, refuse la modification s'il a changé depuis" })
 })
 
 export const sameOriginHeadersSchema = z.looseObject({

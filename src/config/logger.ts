@@ -11,7 +11,7 @@ class LoggerDev extends LogController {
     if (request.query && Object.keys(request.query).length > 0) details.query = request.query
     if (request.body !== undefined) details.body = request.body
 
-    const message = `${request.method} ${request.url} → ${reply.statusCode} (${reply.elapsedTime.toFixed(0)}ms)`
+    const message = `${request.method} ${request.url} -> ${reply.statusCode} (${reply.elapsedTime.toFixed(0)}ms)`
     if (error) {
       request.log.error({ ...details, err: error }, message)
     } else {

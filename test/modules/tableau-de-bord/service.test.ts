@@ -113,7 +113,7 @@ describe('dashboard service', () => {
     expect(result).toEqual(data)
   })
 
-  it('transmet les critères de l’historique parcellaire', async () => {
+  it("transmet les critères de l'historique parcellaire", async () => {
     mockedRepo.findHistoriqueParcellaire.mockResolvedValue([])
 
     const result = await getHistoriqueSpecificParcellaire(

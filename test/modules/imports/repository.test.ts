@@ -489,7 +489,7 @@ describe('parseAPIParcellaire', () => {
     expect(recordOf(result).parcelles.features).toHaveLength(1)
   })
 
-  test('retourne toutes les erreurs d’une même parcelle', async () => {
+  test("retourne toutes les erreurs d'une même parcelle", async () => {
     const organismeCertificateur = { id: 1, nom: 'Ecocert France' }
     const record = {
       numeroBio: '77777',
@@ -633,8 +633,8 @@ describe('parseAPIParcellaire : contrôles complémentaires', () => {
     ['une date de début invalide', { dateCertificationDebut: 'pas-une-date' }, ['INVALID_DATE_CERTIFICATION_DEBUT']],
     ['une date de fin invalide', { dateCertificationFin: '2025-13-45' }, ['INVALID_DATE_CERTIFICATION_FIN']],
     ['sans date de fin', { dateCertificationFin: undefined }, ['MISSING_CERTIFICATION_DATES']],
-    ['une date d’audit invalide', { dateAudit: 'demain' }, ['INVALID_DATE_AUDIT']],
-    ['sans date d’audit', { dateAudit: undefined }, ['INVALID_DATE_AUDIT']]
+    ["une date d'audit invalide", { dateAudit: 'demain' }, ['INVALID_DATE_AUDIT']],
+    ["sans date d'audit", { dateAudit: undefined }, ['INVALID_DATE_AUDIT']]
   ])('signale %s', async (_, overrides, expected) => {
     expect(codes(await parseAPIParcellaire(record(overrides), { organismeCertificateur }))).toEqual(expected)
   })

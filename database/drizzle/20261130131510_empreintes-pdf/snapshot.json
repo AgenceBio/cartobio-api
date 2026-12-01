@@ -1,0 +1,211 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "986b2bfc-16bb-4ecb-9fc4-76a37050f91a",
+  "prevIds": [
+    "2e29c6c4-f327-46d7-9fbf-a685fd76a96c"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "cartobio",
+        "empreintes_pdf"
+      ],
+      "writes": [
+        "s|tbl|cartobio.empreintes_pdf",
+        "n|tbl|cartobio.empreintes_pdf",
+        "e|tbl|cartobio.empreintes_pdf",
+        "n|rel|cartobio.empreintes_pdf",
+        "n|type|cartobio.empreintes_pdf",
+        "n|rel|cartobio.empreintes_pdf_pkey"
+      ],
+      "reads": [
+        "n|sch|cartobio",
+        "n|enum|cartobio.production_attestation_type"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "cartobio",
+        "empreintes_pdf",
+        "empreintes_pdf_record_id_type_idx"
+      ],
+      "writes": [
+        "s|idx|cartobio.empreintes_pdf_record_id_type_idx",
+        "n|idx|cartobio.empreintes_pdf_record_id_type_idx",
+        "e|idx|cartobio.empreintes_pdf_record_id_type_idx",
+        "n|rel|cartobio.empreintes_pdf_record_id_type_idx"
+      ],
+      "reads": [
+        "n|tbl|cartobio.empreintes_pdf",
+        "n|sch|cartobio",
+        "n|col|cartobio.empreintes_pdf.record_id",
+        "n|col|cartobio.empreintes_pdf.type",
+        "n|col|cartobio.empreintes_pdf.created_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "cartobio",
+        "name": "empreintes_pdf",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "cartobio",
+        "table": "empreintes_pdf",
+        "name": "hash",
+        "type": "varchar(64)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "cartobio",
+        "table": "empreintes_pdf",
+        "name": "record_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "cartobio",
+        "table": "empreintes_pdf",
+        "name": "numero_bio",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "cartobio",
+        "table": "empreintes_pdf",
+        "name": "type",
+        "type": "production_attestation_type",
+        "typeSchema": "cartobio",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "cartobio",
+        "table": "empreintes_pdf",
+        "name": "path",
+        "type": "varchar(1024)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "cartobio",
+        "table": "empreintes_pdf",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "cartobio",
+        "table": "empreintes_pdf",
+        "name": "empreintes_pdf_record_id_type_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "record_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "type",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "cartobio",
+        "table": "empreintes_pdf",
+        "name": "empreintes_pdf_pkey",
+        "columns": [
+          "hash"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

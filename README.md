@@ -97,7 +97,7 @@ Ouvrir :
 Le schéma est décrit avec Drizzle dans [`src/database/schema`](src/database/schema), dans le schéma PostgreSQL `cartobio`.
 Les migrations SQL générées sont dans [`database/drizzle`](database/drizzle).
 
-💡 `npm run dev` et `npm start` appliquent automatiquement les migrations et importent les régions, départements et communes.
+`npm run dev` et `npm start` appliquent automatiquement les migrations et importent les régions, départements et communes.
 
 ```sh
 # Générer une migration après modification du schéma
@@ -106,7 +106,7 @@ npm run db:generate -- nom-de-la-migration
 # Appliquer les migrations
 npm run db:migrate
 
-# Importer régions, départements et communes (idempotent)
+# Importer régions, départements et communes
 npm run db:seed
 
 # Supprimer les schémas cartobio et drizzle puis rejouer les migrations

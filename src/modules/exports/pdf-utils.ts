@@ -204,7 +204,7 @@ export async function drawAllParcellesOnMap(
         })
         return null
       } catch (err) {
-        return `Erreur lors du rendu des parcelles : ${err instanceof Error ? err.message : String(err)}`
+        return `Erreur lors du rendu des parcelles : ${getErrorMessage(err)}`
       }
     },
     { parcelles, center, zoom }
@@ -300,7 +300,7 @@ export async function drawParcelleHighlightOnMap(
         })
         return null
       } catch (err) {
-        return `Erreur lors du rendu des parcelles : ${err instanceof Error ? err.message : String(err)}`
+        return `Erreur lors du rendu des parcelles : ${getErrorMessage(err)}`
       }
     },
     { parcelles, parcelleHighlight, center, zoom }

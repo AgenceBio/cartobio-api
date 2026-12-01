@@ -66,7 +66,7 @@ const validationErrorBody = (location: string, validation: { instancePath: strin
     statusCode: 400,
     code: 'INVALID_API_REQUEST',
     error: 'Bad Request',
-    message: `Requête invalide — ${summary}${others > 0 ? ` (et ${others} autre${others > 1 ? 's' : ''} erreur${others > 1 ? 's' : ''})` : ''}`,
+    message: `Requête invalide - ${summary}${others > 0 ? ` (et ${others} autre${others > 1 ? 's' : ''} erreur${others > 1 ? 's' : ''})` : ''}`,
     details
   }
 }
