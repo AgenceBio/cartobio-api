@@ -90,16 +90,7 @@ npm test
 
 ### Environnement de préproduction et production
 
-Le workflow [Docker Image CI](https://github.com/AgenceBio/cartobio-api/blob/main/.github/workflows/docker.yml) dispose de trois jobs :
-
-- `build`
-    - construit les images docker [agencebio/cartobio-api](https://hub.docker.com/r/agencebio/cartobio-api/tags)
-- `deploy-staging`
-    - déclenché par un nouveau commit dans la branche `main`
-    - déploie l'API de préproduction
-- `deploy-production`
-    - déclenché par un nouvrau tag
-    - déploie l'API de production
+Les GitHub Actions ne construisent plus d'images docker et ne déploient plus l'API.
 
 Pour créer un tag :
 
