@@ -66,6 +66,12 @@ Ouvrir :
 
 💡 Le démarrage du serveur lance automatiquement les migrations du schéma de base de données avec [**db-migrate**](https://db-migrate.readthedocs.io/en/latest/). Se réferrer à sa documentation pour en savoir plus sur les commandes et les API de migration.
 
+Avec plusieurs instances de l'API, désactiver les migrations au démarrage (`MIGRATIONS_ON_START=false`) et les jouer une seule fois avant de déployer le code :
+
+```sh
+npm run migrate
+```
+
 ### Données de tests dans la base
 
 ```sh
@@ -153,6 +159,7 @@ L'application lit les variables définies dans un fichier `.env`.
 | `NOTIFICATIONS_AB_SSO_CALLBACK_URI`         | `https://cartobio.agencebio.org/api/auth-provider/agencebio/callback` | URI de redirection après authentification auprès du SSO de l'Agence Bio.                                                            |
 | `ATTESTATIONS_PRODUCTIONS_DIRECTORY`        | `.`                                                                   | Répertoire dans lequel sont stockées les attestations de production.                                                                |
 | `MAIL_URL`                                  | `smtp://localhost:1025`                                               | URL de connexion au serveur SMTP utilisé pour l'envoi des e-mails.                                                                  |
+| `MIGRATIONS_ON_START`                       | `true`                                                                | Joue `db-migrate up` au démarrage (`true` ou `false` seulement, autre valeur = refus). `false` dès 2 instances : migrations via `npm run migrate`, avant le déploiement.                |
 
 ## Brancher au Webservice des Douanes
 
