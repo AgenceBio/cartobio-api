@@ -1,6 +1,6 @@
 {
   "type": "base",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "2e29c6c4-f327-46d7-9fbf-a685fd76a96c",
   "prevIds": [
@@ -3677,7 +3677,6 @@
       "where": null,
       "with": "",
       "method": "gist",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -3698,7 +3697,6 @@
       "where": null,
       "with": "",
       "method": "gist",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -3719,7 +3717,6 @@
       "where": null,
       "with": "",
       "method": "gist",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -3740,7 +3737,6 @@
       "where": null,
       "with": "",
       "method": "gist",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -3761,7 +3757,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -3782,7 +3777,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -3810,7 +3804,6 @@
       "where": "\"deleted_at\" IS NULL",
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -3838,7 +3831,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -3859,7 +3851,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -3880,7 +3871,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -3901,7 +3891,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -3922,7 +3911,6 @@
       "where": null,
       "with": "",
       "method": "gist",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -3943,7 +3931,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -3964,7 +3951,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -3992,7 +3978,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -4027,7 +4012,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -4055,7 +4039,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -4076,7 +4059,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -4097,7 +4079,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -4118,7 +4099,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {
@@ -4139,7 +4119,6 @@
       "where": null,
       "with": "",
       "method": "btree",
-      "concurrently": false,
       "entityType": "indexes"
     },
     {

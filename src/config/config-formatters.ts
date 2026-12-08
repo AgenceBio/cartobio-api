@@ -13,6 +13,12 @@ const requiredInProduction = (x: string | null): void => {
   if (process.env.NODE_ENV === 'production' && !x) throw new Error('est obligatoire en production')
 }
 const coerceMultiline = (x: unknown): string => String(x).replace(/\\n/g, '\n')
+const coerceStrictBoolean = (x: unknown): unknown => {
+  const value = String(x).trim().toLowerCase()
+  if (value === 'true') return true
+  if (value === 'false') return false
+  return x
+}
 
 export default {
   ipaddress: {
@@ -64,5 +70,11 @@ export default {
   uuid: {
     coerce,
     validate: check('uuid', (x) => isUUID(x))
+  },
+  'strict-boolean': {
+    coerce: coerceStrictBoolean,
+    validate: (x: unknown): void => {
+      if (typeof x !== 'boolean') throw new Error(`true ou false attendu, reçu ${JSON.stringify(x)}`)
+    }
   }
 }

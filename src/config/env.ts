@@ -16,6 +16,9 @@ interface AppConfig {
   corsOrigins: string[]
   drizzleDatabaseUrl: string
   testDatabaseName: string
+  migrations: {
+    onStart: boolean
+  }
   douanes: {
     baseUrl: string
     socksProxy: string
@@ -53,8 +56,18 @@ interface AppConfig {
     }
   }
   attestationsProductions: {
+    storage: 'local' | 's3'
     directory: string
     chromeBin: string
+    s3: {
+      endpoint: string
+      region: string
+      bucket: string
+      prefix: string
+      forcePathStyle: boolean
+      accessKeyId: string
+      secretAccessKey: string
+    }
   }
   mail: {
     mailUrl: string
@@ -91,6 +104,13 @@ const config = convict<AppConfig>({
   testDatabaseName: {
     sensitive: true,
     default: 'test'
+  },
+  migrations: {
+    onStart: {
+      default: true,
+      format: 'strict-boolean',
+      env: 'MIGRATIONS_ON_START'
+    }
   },
   geofolia: {
     api: {
@@ -232,6 +252,11 @@ const config = convict<AppConfig>({
     }
   },
   attestationsProductions: {
+    storage: {
+      default: 'local',
+      format: ['local', 's3'],
+      env: 'ATTESTATIONS_PRODUCTIONS_STORAGE'
+    },
     directory: {
       default: join(ROOT_DIR, 'storage/pdf'),
       env: 'ATTESTATIONS_PRODUCTIONS_DIRECTORY'
@@ -239,6 +264,45 @@ const config = convict<AppConfig>({
     chromeBin: {
       default: '',
       env: 'CHROME_BIN'
+    },
+    s3: {
+      endpoint: {
+        default: '',
+        format: String,
+        env: 'ATTESTATIONS_PRODUCTIONS_S3_ENDPOINT'
+      },
+      region: {
+        default: 'us-east-1',
+        format: String,
+        env: 'ATTESTATIONS_PRODUCTIONS_S3_REGION'
+      },
+      bucket: {
+        default: '',
+        format: String,
+        env: 'ATTESTATIONS_PRODUCTIONS_S3_BUCKET'
+      },
+      prefix: {
+        default: 'attestations/',
+        format: String,
+        env: 'ATTESTATIONS_PRODUCTIONS_S3_PREFIX'
+      },
+      forcePathStyle: {
+        default: true,
+        format: 'strict-boolean',
+        env: 'ATTESTATIONS_PRODUCTIONS_S3_FORCE_PATH_STYLE'
+      },
+      accessKeyId: {
+        sensitive: true,
+        default: '',
+        format: String,
+        env: 'ATTESTATIONS_PRODUCTIONS_S3_ACCESS_KEY_ID'
+      },
+      secretAccessKey: {
+        sensitive: true,
+        default: '',
+        format: String,
+        env: 'ATTESTATIONS_PRODUCTIONS_S3_SECRET_ACCESS_KEY'
+      }
     }
   },
   mail: {

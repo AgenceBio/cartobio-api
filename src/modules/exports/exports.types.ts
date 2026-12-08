@@ -109,3 +109,9 @@ export type OperatorMapImages = {
   global: { buffer: string | undefined } | null
   parcelles: Array<{ id: string; buffer: string | undefined }>
 }
+
+export type StoredAttestation = {
+  ref: string
+  name: string
+  lastModified: Date
+}

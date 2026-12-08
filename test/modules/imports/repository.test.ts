@@ -983,7 +983,8 @@ describe('getImportList / getImportById', () => {
       status: 'DONE',
       statutJob: 'REJECTED',
       numeroBio: '2',
-      createdAt: new Date('2026-01-15T20:00:00Z')
+      createdAt: new Date('2026-01-15T20:00:00Z'),
+      endedAt: new Date('2026-01-15T20:05:00Z')
     })
     pending = await insertJob({
       status: 'PENDING',

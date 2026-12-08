@@ -1,6 +1,6 @@
 import type { ImportLogCode } from '@agencebio/cartobio-types'
 import { randomUUID } from 'node:crypto'
-import { and, asc, desc, eq, gte, inArray, isNull, lte } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm'
 import type { SQL } from 'drizzle-orm'
 import { db, firstRow } from '../../database/database.js'
 import {
@@ -267,7 +267,9 @@ export async function findImportList({
   }
 
   if (withRejected) {
-    conditions.push(eq(parcellaireImport.statutJob, importJobResultEnumSchema.enum.REJECTED))
+    conditions.push(
+      sql`${parcellaireImport.endedAt} IS NOT NULL AND ${parcellaireImport.statutJob} IS DISTINCT FROM ${importJobResultEnumSchema.enum.VALID}`
+    )
   }
 
   const includePayload = payload

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, max, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, max, min, ne, sql } from 'drizzle-orm'
 import { toIsoDate, toIsoDateTime } from '@agencebio/cartobio-types'
 import type { AgenceBioNormalizedOperator } from '@agencebio/cartobio-types'
 import { db } from '../../database/database.js'
@@ -168,10 +168,10 @@ export async function findRecordData(operateur: AgenceBioNormalizedOperator): Pr
       .from(parcellaires)
       .leftJoin(parcellairesMetadata, eq(parcellairesMetadata.recordId, parcellaires.recordId))
       .where(and(operateurRecords, ...conditions))
-      .orderBy(desc(dateReference))
+      .orderBy(desc(dateReference), desc(parcellaires.createdAt), asc(parcellaires.recordId))
       .limit(1)
 
-  const [latestByState, latestGlobal, [lastCertifiedParcelle]] = await Promise.all([
+  const [[latestByState], [latestGlobal], [lastCertifiedParcelle]] = await Promise.all([
     latestRecord(
       inArray(parcellaires.certificationEtat, [
         certificationEtatEnumSchema.enum.AUDITED,
@@ -191,11 +191,38 @@ export async function findRecordData(operateur: AgenceBioNormalizedOperator): Pr
       .limit(1)
   ])
 
-  const uniqueRows = [...latestByState, ...latestGlobal].filter(
-    (row, index, all) => all.findIndex(({ record_id: recordId }) => recordId === row.record_id) === index
-  )
-  const users = await findLastEventUsers(uniqueRows.map(({ record_id: recordId }) => recordId))
-  const matchingRows = uniqueRows
+  const primary = latestByState ?? latestGlobal
+  if (!primary) {
+    return { ...operateur, metadata: {} }
+  }
+
+  const newerDrafts = latestByState
+    ? await db
+        .select(recordFields)
+        .from(parcellaires)
+        .leftJoin(parcellairesMetadata, eq(parcellairesMetadata.recordId, parcellaires.recordId))
+        .where(
+          and(
+            operateurRecords,
+            eq(parcellaires.certificationEtat, certificationEtatEnumSchema.enum.OPERATOR_DRAFT),
+            ne(parcellaires.recordId, latestByState.record_id),
+            sql`${parcellaires.createdAt} > COALESCE((${db
+              .select({ date: min(parcellairesEvenements.date) })
+              .from(parcellairesEvenements)
+              .where(
+                and(
+                  eq(parcellairesEvenements.recordId, latestByState.record_id),
+                  eq(parcellairesEvenements.certificationEtat, latestByState.certification_state)
+                )
+              )}), ${latestByState.updated_at}::timestamptz, ${latestByState.created_at}::timestamptz)`
+          )
+        )
+        .orderBy(desc(parcellaires.createdAt))
+    : []
+
+  const recordRows = [primary, ...newerDrafts]
+  const users = await findLastEventUsers(recordRows.map(({ record_id: recordId }) => recordId))
+  const [primaryRecord, ...otherRecords] = recordRows
     .map((row) => toOperatorRecordRow(row, users))
     .map((row) => ({
       ...row,
@@ -204,14 +231,6 @@ export async function findRecordData(operateur: AgenceBioNormalizedOperator): Pr
       lastcertifieddate: lastCertifiedParcelle?.lastcertifieddate ?? null,
       lastmixitestate: lastCertifiedParcelle?.lastmixitestate ?? null
     }))
-
-  matchingRows.sort((a, b) => {
-    return (
-      +(a.certification_state === certificationEtatEnumSchema.enum.OPERATOR_DRAFT) -
-      +(b.certification_state === certificationEtatEnumSchema.enum.OPERATOR_DRAFT)
-    )
-  })
-  const [primaryRecord, ...otherRecords] = matchingRows
   if (!primaryRecord) {
     return { ...operateur, metadata: {} }
   }

@@ -1,7 +1,5 @@
-import fs from 'node:fs'
-import path from 'node:path'
 import AdmZip from 'adm-zip'
-import config from '../../config/env.js'
+import { logger } from '../../config/logger.js'
 import { fetchOperatorByNumeroBio } from '../../clients/agence-bio.client.js'
 import { AttestationsProductionsStatus, AttestationsProductionsType } from '@agencebio/cartobio-types'
 import type { ExportParcellaireBody, ExportParcellaireResponse, VerifyPdfResponse } from '@agencebio/cartobio-types'
@@ -10,6 +8,7 @@ import { empreintePdf } from './exports.utils.js'
 import { getAllParcelles } from './pdf-utils.js'
 import { createPdfContent } from './pdf-content.js'
 import * as repository from './exports.repository.js'
+import { listAttestations, readAttestation, removeAttestations, saveAttestation } from './attestations-storage.js'
 import { findControlBodyOperators } from '../operators/operators.service.js'
 import { InvalidRequestApiError, NotFoundApiError, isHandledError } from '../../shared/errors.js'
 
@@ -46,16 +45,16 @@ function assertParcellesCanProducePdf(parcelles: PdfParcelle[], recordId: string
   }
 }
 
-function archivePdfs(paths: string[], operator: ArchiveOperator): string {
+function archivePdfs(documents: Uint8Array[], operator: ArchiveOperator): string {
   const zip = new AdmZip()
-  paths.forEach((pdfPath, index): void => {
+  documents.forEach((document, index): void => {
     const name =
       index === 0
         ? `cartobio_attestation_PAC_${operator.annee_reference_controle}_${operator.numeroBio}.pdf`
         : index === 1
           ? `cartobio_liste_PAC_${operator.annee_reference_controle}_${operator.numeroBio}.pdf`
           : `fichier_${index}.pdf`
-    zip.addLocalFile(pdfPath, '', name)
+    zip.addFile(name, Buffer.from(document))
   })
   return zip.toBuffer().toString('base64')
 }
@@ -100,11 +99,11 @@ export async function* generatePDF(
     if (production && (!zip || zipRecord)) {
       try {
         const document = zipRecord
-          ? archivePdfs(
-              productions.map(({ path }) => path),
-              { annee_reference_controle: zipRecord.annee_reference_controle, numeroBio }
-            )
-          : await fs.promises.readFile(production.path, { encoding: 'base64' })
+          ? archivePdfs(await Promise.all(productions.map(({ path }) => readAttestation(path))), {
+              annee_reference_controle: zipRecord.annee_reference_controle,
+              numeroBio
+            })
+          : (await readAttestation(production.path)).toString('base64')
         yield 0
         return document
       } catch {
@@ -135,14 +134,15 @@ export async function* generatePDF(
     if (!isQueued) yield parcelles.length
     const operator = { ...operatorData, ...record }
     const pdfs = await createPdfContent(numeroBio, recordId, parcelles, operator, pac || zip)
-    const directory = config.get('attestationsProductions.directory')
     const version = Date.now()
     const documents: Uint8Array[] = []
     const empreintes: EmpreintePdf[] = []
     for (const [index, pdf] of pdfs.entries()) {
-      const filename = path.resolve(directory, `${recordId}_${pac || zip ? 'PAC' : 'complet'}_${index}_${version}.pdf`)
       const document = await pdf.save()
-      await fs.promises.writeFile(filename, document)
+      const filename = await saveAttestation(
+        `${recordId}_${pac || zip ? 'PAC' : 'complet'}_${index}_${version}.pdf`,
+        document
+      )
       paths.push(filename)
       documents.push(document)
       empreintes.push({
@@ -157,10 +157,12 @@ export async function* generatePDF(
     await updateProductions(recordId, AttestationsProductionsStatus.GENERATED, types, paths)
     const [document] = documents
     if (!document) throw new Error(`Aucun PDF généré pour le parcellaire ${recordId}`)
-    return zip ? archivePdfs(paths, operator) : Buffer.from(document).toString('base64')
+    return zip ? archivePdfs(documents, operator) : Buffer.from(document).toString('base64')
   } catch (error) {
     await updateProductions(recordId, AttestationsProductionsStatus.ERROR, types)
-    await Promise.all(paths.map((filePath) => fs.promises.rm(filePath, { force: true })))
+    await removeAttestations(paths).catch((err: unknown): void =>
+      logger.error({ err }, `Suppression des attestations du parcellaire ${recordId} en échec`)
+    )
     if (isHandledError(error)) throw error
     throw new Error("Une erreur s'est produite, impossible de générer l'attestation du parcellaire", { cause: error })
   } finally {
@@ -174,11 +176,7 @@ export async function verifyPdf(document: Buffer): Promise<VerifyPdfResponse> {
 }
 
 export async function deleteRecordAttestations(recordId: string): Promise<void> {
-  const directory = config.get('attestationsProductions.directory')
-  const files = (await fs.promises.readdir(directory)).filter(
-    (file) => file.includes(recordId) && file.toLowerCase().endsWith('.pdf')
-  )
-  await Promise.all(files.map((file) => fs.promises.rm(path.join(directory, file), { force: true })))
+  await removeAttestations((await listAttestations(recordId)).map(({ ref }) => ref))
   await repository.deleteAttestationsProductions(recordId)
 }
 

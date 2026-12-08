@@ -476,7 +476,8 @@ export async function copyParcellesFromPreviousRecord(
           name: parcelles.name,
           referenceCadastre: parcelles.referenceCadastre,
           codeCulturePac: parcelles.codeCulturePac,
-          codePrecisionPac: parcelles.codePrecisionPac
+          codePrecisionPac: parcelles.codePrecisionPac,
+          attentePac: parcelles.attentePac
         })
         .from(parcelles)
         .innerJoin(parcellaires, eq(parcellaires.recordId, parcelles.recordId))

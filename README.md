@@ -180,7 +180,11 @@ GitHub Actions lance les tests (`.github/workflows/test.yml`), l'analyse CodeQL 
 déploiements sont assurés par la CI interne de l'Agence Bio.
 
 `npm start` applique les migrations drizzle avant de lancer l'API : lors d'un déploiement, ne démarrer qu'une seule
-instance à la fois pour éviter que deux migrations s'exécutent en parallèle.
+instance à la fois pour éviter que deux migrations s'exécutent en parallèle. Avec plusieurs instances, désactiver les
+migrations au démarrage (`MIGRATIONS_ON_START=false`) et lancer `npm run db:migrate` une seule fois avant le déploiement.
+
+Dès 2 instances de l'API, stocker les attestations PDF en S3 (`ATTESTATIONS_PRODUCTIONS_STORAGE=s3`) : sinon une
+attestation générée sur une instance est introuvable depuis l'autre.
 
 Variables à renseigner par environnement, en plus des secrets :
 
@@ -217,39 +221,48 @@ L'authentification est assurée grâce à des [jetons JWT](https://jwt.io/), iss
 
 L'application lit les variables définies dans un fichier `.env`.
 
-| Variable                                    | Défaut                                                                | Description                                                                                  |
-| ------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `PORT`                                      | `8000`                                                                | Port réseau sur lequel exposer l'application.                                                |
-| `HOST`                                      | `127.0.0.1`                                                           | Interface réseau sur laquelle exposer l'application.                                         |
-| `NODE_ENV`                                  | `dev`                                                                 | Environnement d'exécution de l'application (`dev`, `production`, `test`).                    |
-| `APP_ENVIRONMENT`                           | `development`                                                         | Environnement fonctionnel de l'application (`development`, `staging`, `production`, `test`). |
-| `FRONTEND_URL`                              | `https://cartobio.agencebio.org`                                      | URL de l'application frontend.                                                               |
-| `CORS_ORIGINS`                              | origine de `FRONTEND_URL`                                             | Origines autorisées par CORS, séparées par des virgules (ignoré si `NODE_ENV=dev`).          |
-| `DATABASE_URL`                              | `postgresql://docker:docker@localhost:25432/cartobio`                 | URL de connexion à la base de données PostgreSQL/PostGIS.                                    |
-| `TARGET_DATABASE_URL`                       | ``                                                                    | URL de la nouvelle base, lue uniquement par `npm run db:migrate:data`.                       |
-| `SOURCE_DATABASE_URL`                       | ``                                                                    | URL de l'ancienne base, lue uniquement par `npm run db:migrate:data`.                        |
-| `CARTOBIO_JWT_SECRET`                       | ``                                                                    | Secret utilisé pour signer et vérifier les JSON Web Tokens (JWT).                            |
-| `DOUANES_BASE_URL`                          | `http://bdd-cartobio/ws`                                              | URL de base du service web des Douanes.                                                      |
-| `DOUANES_SOCKS_PROXY`                       | ``                                                                    | Proxy SOCKS5 utilisé pour accéder aux services des Douanes.                                  |
-| `GEOFOLIA_API_HOST`                         | `https://prod-geofolink.azure-api.net`                                | URL de base de l'API Geofolia.                                                               |
-| `GEOFOLIA_API_SCOPE`                        | `https://b2cprodgeofolink.onmicrosoft.com/prod-geofolink/.default`    | Scope OAuth utilisé pour obtenir un jeton d'accès à l'API Geofolia.                          |
-| `GEOFOLIA_API_SERVICE_CODE`                 | `FR-CARTOBIO-DATA-FIELDS`                                             | Code du service Geofolia utilisé pour les appels API.                                        |
-| `GEOFOLIA_API_SUBSCRIPTION_KEY`             | ``                                                                    | Clé d'abonnement (API Management) pour accéder à l'API Geofolia.                             |
-| `GEOFOLIA_OAUTH_HOST`                       | `https://login.microsoftonline.com/`                                  | Hôte OAuth Microsoft Entra ID (Azure AD).                                                    |
-| `GEOFOLIA_OAUTH_TENANT`                     | ``                                                                    | Identifiant du tenant Microsoft Entra ID.                                                    |
-| `GEOFOLIA_OAUTH_CLIENT_ID`                  | ``                                                                    | Identifiant du client OAuth Geofolia.                                                        |
-| `GEOFOLIA_OAUTH_CLIENT_SECRET`              | ``                                                                    | Secret du client OAuth Geofolia.                                                             |
-| `NOTIFICATIONS_AB_ENDPOINT`                 | `https://back.agencebio.org`                                          | Point d'accès au service de notifications de l'Agence Bio.                                   |
-| `NOTIFICATIONS_AB_ORIGIN`                   | ``                                                                    | Valeur de l'en-tête `Origin` envoyée au service de notifications.                            |
-| `NOTIFICATIONS_AB_PUBLIC_KEY`               | ``                                                                    | Clé publique utilisée pour vérifier les notifications de l'Agence Bio.                       |
-| `NOTIFICATIONS_AB_SERVICE_TOKEN`            | ``                                                                    | Jeton de service utilisé pour authentifier les appels au service de notifications.           |
-| `NOTIFICATIONS_AB_SSO_HOST`                 | _(obligatoire)_                                                       | URL du serveur SSO de l'Agence Bio.                                                          |
-| `NOTIFICATIONS_AB_SSO_CLIENT_ID`            | ``                                                                    | Identifiant du client OAuth pour le SSO de l'Agence Bio.                                     |
-| `NOTIFICATIONS_AB_SSO_CLIENT_SECRET`        | ``                                                                    | Secret du client OAuth pour le SSO de l'Agence Bio.                                          |
-| `NOTIFICATIONS_AB_SSO_AUTHORIZATION_METHOD` | `header`                                                              | Méthode d'envoi des identifiants OAuth (`header` ou `body`).                                 |
-| `NOTIFICATIONS_AB_SSO_CALLBACK_URI`         | `https://cartobio.agencebio.org/api/auth-provider/agencebio/callback` | URI de redirection après authentification auprès du SSO de l'Agence Bio.                     |
-| `ATTESTATIONS_PRODUCTIONS_DIRECTORY`        | `.`                                                                   | Répertoire dans lequel sont stockées les attestations de production.                         |
-| `MAIL_URL`                                  | `smtp://localhost:1025`                                               | URL de connexion au serveur SMTP utilisé pour l'envoi des e-mails.                           |
+| Variable                                        | Défaut                                                                | Description                                                                                  |
+| ----------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `PORT`                                          | `8000`                                                                | Port réseau sur lequel exposer l'application.                                                |
+| `HOST`                                          | `127.0.0.1`                                                           | Interface réseau sur laquelle exposer l'application.                                         |
+| `NODE_ENV`                                      | `dev`                                                                 | Environnement d'exécution de l'application (`dev`, `production`, `test`).                    |
+| `APP_ENVIRONMENT`                               | `development`                                                         | Environnement fonctionnel de l'application (`development`, `staging`, `production`, `test`). |
+| `FRONTEND_URL`                                  | `https://cartobio.agencebio.org`                                      | URL de l'application frontend.                                                               |
+| `CORS_ORIGINS`                                  | origine de `FRONTEND_URL`                                             | Origines autorisées par CORS, séparées par des virgules (ignoré si `NODE_ENV=dev`).          |
+| `DATABASE_URL`                                  | `postgresql://docker:docker@localhost:25432/cartobio`                 | URL de connexion à la base de données PostgreSQL/PostGIS.                                    |
+| `TARGET_DATABASE_URL`                           | ``                                                                    | URL de la nouvelle base, lue uniquement par `npm run db:migrate:data`.                       |
+| `SOURCE_DATABASE_URL`                           | ``                                                                    | URL de l'ancienne base, lue uniquement par `npm run db:migrate:data`.                        |
+| `CARTOBIO_JWT_SECRET`                           | ``                                                                    | Secret utilisé pour signer et vérifier les JSON Web Tokens (JWT).                            |
+| `DOUANES_BASE_URL`                              | `http://bdd-cartobio/ws`                                              | URL de base du service web des Douanes.                                                      |
+| `DOUANES_SOCKS_PROXY`                           | ``                                                                    | Proxy SOCKS5 utilisé pour accéder aux services des Douanes.                                  |
+| `GEOFOLIA_API_HOST`                             | `https://prod-geofolink.azure-api.net`                                | URL de base de l'API Geofolia.                                                               |
+| `GEOFOLIA_API_SCOPE`                            | `https://b2cprodgeofolink.onmicrosoft.com/prod-geofolink/.default`    | Scope OAuth utilisé pour obtenir un jeton d'accès à l'API Geofolia.                          |
+| `GEOFOLIA_API_SERVICE_CODE`                     | `FR-CARTOBIO-DATA-FIELDS`                                             | Code du service Geofolia utilisé pour les appels API.                                        |
+| `GEOFOLIA_API_SUBSCRIPTION_KEY`                 | ``                                                                    | Clé d'abonnement (API Management) pour accéder à l'API Geofolia.                             |
+| `GEOFOLIA_OAUTH_HOST`                           | `https://login.microsoftonline.com/`                                  | Hôte OAuth Microsoft Entra ID (Azure AD).                                                    |
+| `GEOFOLIA_OAUTH_TENANT`                         | ``                                                                    | Identifiant du tenant Microsoft Entra ID.                                                    |
+| `GEOFOLIA_OAUTH_CLIENT_ID`                      | ``                                                                    | Identifiant du client OAuth Geofolia.                                                        |
+| `GEOFOLIA_OAUTH_CLIENT_SECRET`                  | ``                                                                    | Secret du client OAuth Geofolia.                                                             |
+| `NOTIFICATIONS_AB_ENDPOINT`                     | `https://back.agencebio.org`                                          | Point d'accès au service de notifications de l'Agence Bio.                                   |
+| `NOTIFICATIONS_AB_ORIGIN`                       | ``                                                                    | Valeur de l'en-tête `Origin` envoyée au service de notifications.                            |
+| `NOTIFICATIONS_AB_PUBLIC_KEY`                   | ``                                                                    | Clé publique utilisée pour vérifier les notifications de l'Agence Bio.                       |
+| `NOTIFICATIONS_AB_SERVICE_TOKEN`                | ``                                                                    | Jeton de service utilisé pour authentifier les appels au service de notifications.           |
+| `NOTIFICATIONS_AB_SSO_HOST`                     | _(obligatoire)_                                                       | URL du serveur SSO de l'Agence Bio.                                                          |
+| `NOTIFICATIONS_AB_SSO_CLIENT_ID`                | ``                                                                    | Identifiant du client OAuth pour le SSO de l'Agence Bio.                                     |
+| `NOTIFICATIONS_AB_SSO_CLIENT_SECRET`            | ``                                                                    | Secret du client OAuth pour le SSO de l'Agence Bio.                                          |
+| `NOTIFICATIONS_AB_SSO_AUTHORIZATION_METHOD`     | `header`                                                              | Méthode d'envoi des identifiants OAuth (`header` ou `body`).                                 |
+| `NOTIFICATIONS_AB_SSO_CALLBACK_URI`             | `https://cartobio.agencebio.org/api/auth-provider/agencebio/callback` | URI de redirection après authentification auprès du SSO de l'Agence Bio.                     |
+| `ATTESTATIONS_PRODUCTIONS_DIRECTORY`            | `.`                                                                   | Répertoire dans lequel sont stockées les attestations de production.                         |
+| `ATTESTATIONS_PRODUCTIONS_STORAGE`              | `local`                                                               | Stockage des attestations : `local` (répertoire) ou `s3`.                                    |
+| `ATTESTATIONS_PRODUCTIONS_S3_ENDPOINT`          | ``                                                                    | URL du service S3 (vide = AWS ; ex. MinIO : `https://s3.exemple.org`).                       |
+| `ATTESTATIONS_PRODUCTIONS_S3_REGION`            | `us-east-1`                                                           | Région S3.                                                                                   |
+| `ATTESTATIONS_PRODUCTIONS_S3_BUCKET`            | ``                                                                    | Bucket des attestations (obligatoire en `s3`).                                               |
+| `ATTESTATIONS_PRODUCTIONS_S3_PREFIX`            | `attestations/`                                                       | Préfixe des clés, non vide et terminé par `/`.                                               |
+| `ATTESTATIONS_PRODUCTIONS_S3_FORCE_PATH_STYLE`  | `true`                                                                | Adressage par chemin (`true` pour MinIO et la plupart des S3 hors AWS).                      |
+| `ATTESTATIONS_PRODUCTIONS_S3_ACCESS_KEY_ID`     | ``                                                                    | Clé d'accès S3 (sans clés : identifiants par défaut du SDK AWS).                             |
+| `ATTESTATIONS_PRODUCTIONS_S3_SECRET_ACCESS_KEY` | ``                                                                    | Secret de la clé d'accès S3.                                                                 |
+| `MIGRATIONS_ON_START`                           | `true`                                                                | Applique les migrations au démarrage (`true` ou `false`). `false` dès 2 instances.           |
+| `MAIL_URL`                                      | `smtp://localhost:1025`                                               | URL de connexion au serveur SMTP utilisé pour l'envoi des e-mails.                           |
 
 ## Brancher au Webservice des Douanes
 
