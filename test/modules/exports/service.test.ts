@@ -247,8 +247,8 @@ describe('exportDataOcId', () => {
       { ...buildOperator({ numeroBio: '10', nom: 'A' }), epingle: false }
     ])
     mockedRepo.findExportRows.mockResolvedValue([
-      { record_id: 'r20', numerobio: 20 },
-      { record_id: 'r10', numerobio: 10 }
+      { record_id: 'r20', numerobio: '20' },
+      { record_id: 'r10', numerobio: '10' }
     ] as unknown as ExportRow[])
 
     const rows = await exportDataOcId(999, { input: 'x', filterForSearch: {} }, 1)
@@ -259,7 +259,7 @@ describe('exportDataOcId', () => {
       input: 'x',
       filter: {}
     })
-    expect(mockedRepo.findExportRows).toHaveBeenCalledWith(999, [10, 20])
+    expect(mockedRepo.findExportRows).toHaveBeenCalledWith(999, ['10', '20'])
     expect(rows).toEqual([
       expect.objectContaining({
         record_id: 'r20',

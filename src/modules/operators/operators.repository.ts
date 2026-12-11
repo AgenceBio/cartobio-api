@@ -15,7 +15,6 @@ import { updateImportPacSchema } from '../../database/validations/imports.js'
 import { certificationEtatEnumSchema } from '../../database/validations/parcellaires.js'
 import { recordMetadata } from '../../shared/parcellaires/parcellaires.utils.js'
 import type { SQL } from 'drizzle-orm'
-import { numerosBioEntiers } from './operators.utils.js'
 import type {
   DashboardStateRow,
   ImportPacRow,
@@ -64,7 +63,7 @@ type RecordFieldsRow = Omit<
 > & {
   audit_date: string | null
   certification_date_debut: string | null
-  numerobio: number
+  numerobio: string
 }
 
 function toOperatorRecordRow(
@@ -75,7 +74,7 @@ function toOperatorRecordRow(
     ...row,
     audit_date: row.audit_date === null ? null : toIsoDate(row.audit_date),
     certification_date_debut: row.certification_date_debut === null ? null : toIsoDate(row.certification_date_debut),
-    numerobio: String(row.numerobio),
+    numerobio: row.numerobio,
     user_id: users.get(row.record_id)?.user_id ?? null,
     user_role: users.get(row.record_id)?.user_role ?? null
   }
@@ -85,7 +84,7 @@ export async function findFilterData(
   operators: AgenceBioNormalizedOperator[],
   mixite = false
 ): Promise<AgenceBioNormalizedOperatorWithFilterData[]> {
-  const ids = numerosBioEntiers(operators.map(({ numeroBio }) => numeroBio))
+  const ids = operators.map(({ numeroBio }) => String(numeroBio))
 
   if (ids.length === 0) {
     return []
@@ -104,7 +103,7 @@ export async function findFilterData(
         max_audit_date: max(parcellaires.auditDate).as('max_audit_date')
       })
       .from(parcellaires)
-      .where(and(sql`${parcellaires.numeroBio} = ANY(${sql.param(ids)}::int[])`, isNull(parcellaires.deletedAt)))
+      .where(and(sql`${parcellaires.numeroBio} = ANY(${sql.param(ids)}::varchar[])`, isNull(parcellaires.deletedAt)))
       .groupBy(parcellaires.numeroBio)
   )
 
@@ -117,7 +116,7 @@ export async function findFilterData(
       .from(parcellaires)
       .where(
         and(
-          sql`${parcellaires.numeroBio} = ANY(${sql.param(ids)}::int[])`,
+          sql`${parcellaires.numeroBio} = ANY(${sql.param(ids)}::varchar[])`,
           eq(parcellaires.certificationEtat, certificationEtatEnumSchema.enum.CERTIFIED),
           isNull(parcellaires.deletedAt)
         )
@@ -125,7 +124,7 @@ export async function findFilterData(
       .orderBy(parcellaires.numeroBio, sql`${parcellaires.certificationDateDebut} DESC NULLS LAST`)
   )
 
-  const rows: Array<Partial<AgenceBioNormalizedOperatorWithFilterData> & { numerobio: number }> = mixite
+  const rows: Array<Partial<AgenceBioNormalizedOperatorWithFilterData> & { numerobio: string }> = mixite
     ? await db
         .with(allParcellaire, lastCertifiedParcelle)
         .select({
@@ -140,12 +139,12 @@ export async function findFilterData(
         .orderBy(asc(allParcellaire.numerobio))
     : await db.with(allParcellaire).select().from(allParcellaire).orderBy(asc(allParcellaire.numerobio))
 
-  const rowsByNumeroBio = new Map(rows.map((row) => [row.numerobio, { ...row, numerobio: String(row.numerobio) }]))
+  const rowsByNumeroBio = new Map(rows.map((row) => [row.numerobio, row]))
 
   return operators
     .toSorted((a, b) => +a.numeroBio - +b.numeroBio)
     .map((operator) => {
-      const row = rowsByNumeroBio.get(Number(operator.numeroBio))
+      const row = rowsByNumeroBio.get(String(operator.numeroBio))
       if (!row) return { ...operator, metadata: {} }
 
       const { metadata, ...record } = row
@@ -154,13 +153,7 @@ export async function findFilterData(
 }
 
 export async function findRecordData(operateur: AgenceBioNormalizedOperator): Promise<OperatorWithRecordData> {
-  const [numeroBio] = numerosBioEntiers([operateur.numeroBio])
-
-  if (numeroBio === undefined) {
-    return { ...operateur, metadata: {} }
-  }
-
-  const operateurRecords = and(eq(parcellaires.numeroBio, numeroBio), isNull(parcellaires.deletedAt))
+  const operateurRecords = and(eq(parcellaires.numeroBio, String(operateur.numeroBio)), isNull(parcellaires.deletedAt))
 
   const latestRecord = (...conditions: SQL[]): Promise<RecordFieldsRow[]> =>
     db
@@ -252,26 +245,26 @@ export async function findConsultedOperators(userId: number): Promise<number[]> 
     .orderBy(desc(operateursConsultes.createdAt))
     .limit(10)
 
-  return rows.map((r) => r.numerobio)
+  return rows.map((r) => Number(r.numerobio))
 }
 
 export async function insertPinnedOperator(numeroBio: NumeroBio, userId: number): Promise<void> {
   await db
     .insert(operateursEpingles)
-    .values(createOperateurEpingleSchema.parse({ numeroBio: Number(numeroBio), userId: String(userId) }))
+    .values(createOperateurEpingleSchema.parse({ numeroBio: String(numeroBio), userId: String(userId) }))
     .onConflictDoNothing({ target: [operateursEpingles.numeroBio, operateursEpingles.userId] })
 }
 
 export async function deletePinnedOperator(numeroBio: NumeroBio, userId: number): Promise<void> {
   await db
     .delete(operateursEpingles)
-    .where(and(eq(operateursEpingles.numeroBio, Number(numeroBio)), eq(operateursEpingles.userId, String(userId))))
+    .where(and(eq(operateursEpingles.numeroBio, String(numeroBio)), eq(operateursEpingles.userId, String(userId))))
 }
 
 export async function upsertConsultedOperator(numeroBio: NumeroBio, userId: number): Promise<void> {
   await db
     .insert(operateursConsultes)
-    .values(createOperateurConsulteSchema.parse({ numeroBio: Number(numeroBio), userId: String(userId) }))
+    .values(createOperateurConsulteSchema.parse({ numeroBio: String(numeroBio), userId: String(userId) }))
     .onConflictDoUpdate({
       target: [operateursConsultes.numeroBio, operateursConsultes.userId],
       set: { createdAt: new Date() }
@@ -308,7 +301,7 @@ export async function findPinnedOperators(userId: number): Promise<number[]> {
     .where(eq(operateursEpingles.userId, String(userId)))
     .orderBy(desc(operateursEpingles.createdAt))
 
-  return rows.map(({ numerobio }) => numerobio)
+  return rows.map(({ numerobio }) => Number(numerobio))
 }
 
 export async function findDashboardStates(
@@ -320,7 +313,7 @@ export async function findDashboardStates(
     .from(parcellaires)
     .where(
       and(
-        inArray(parcellaires.numeroBio, numerosBioEntiers(numeroBios)),
+        inArray(parcellaires.numeroBio, numeroBios),
         isNull(parcellaires.deletedAt),
         eq(parcellaires.anneeReferenceControle, anneeReferenceControle),
         inArray(parcellaires.certificationEtat, [
@@ -338,7 +331,7 @@ export async function findDashboardStates(
           .filter(
             ({ certificationEtat }) => (certificationEtat === certificationEtatEnumSchema.enum.CERTIFIED) === certifie
           )
-          .map(({ numeroBio }) => String(numeroBio))
+          .map(({ numeroBio }) => numeroBio)
       )
     ].sort()
     return numerobios.length > 0 ? [{ certifie, numerobios }] : []

@@ -359,7 +359,7 @@ export async function hasRecordForOc(numeroBio: string | number, ocId: number): 
     .select({ recordId: parcellaires.recordId })
     .from(parcellaires)
     .where(
-      and(eq(parcellaires.numeroBio, Number(numeroBio)), eq(parcellaires.ocId, ocId), isNull(parcellaires.deletedAt))
+      and(eq(parcellaires.numeroBio, String(numeroBio)), eq(parcellaires.ocId, ocId), isNull(parcellaires.deletedAt))
     )
     .limit(1)
   return row !== undefined
@@ -377,7 +377,7 @@ export async function findCertificationStateAtAuditDate(
     .from(parcellaires)
     .where(
       and(
-        eq(parcellaires.numeroBio, Number(numerobio)),
+        eq(parcellaires.numeroBio, String(numerobio)),
         eq(parcellaires.auditDate, auditDate),
         isNull(parcellaires.deletedAt)
       )
@@ -415,7 +415,7 @@ export async function findMatchingPreviousParcelles(
     .innerJoin(parcellaires, eq(parcellaires.recordId, parcelles.recordId))
     .where(
       and(
-        eq(parcellaires.numeroBio, Number(numerobio)),
+        eq(parcellaires.numeroBio, String(numerobio)),
         eq(parcellaires.recordId, previousRecordId),
         isNull(parcellaires.deletedAt),
         isNull(parcelles.deletedAt),
@@ -484,7 +484,7 @@ export async function copyParcellesFromPreviousRecord(
         .where(
           and(
             eq(parcellaires.recordId, previousRecordId),
-            eq(parcellaires.numeroBio, Number(numerobio)),
+            eq(parcellaires.numeroBio, String(numerobio)),
             isNull(parcellaires.deletedAt),
             isNull(parcelles.deletedAt),
             exists(
@@ -556,7 +556,7 @@ export async function findLastAuditedRecordId(numeroBio: string): Promise<string
           certificationEtatEnumSchema.enum.AUDITED,
           certificationEtatEnumSchema.enum.PENDING_CERTIFICATION
         ]),
-        eq(parcellaires.numeroBio, Number(numeroBio)),
+        eq(parcellaires.numeroBio, String(numeroBio)),
         isNull(parcellaires.deletedAt)
       )
     )
@@ -599,7 +599,7 @@ export async function upsertOperator(
   const auditDate = blankToNull(record.audit_date)
   const anneeReferenceControle = blankToNull(record.annee_reference_controle)
   const values = createParcellaireSchema.parse({
-    numeroBio: Number(record.numerobio),
+    numeroBio: String(record.numerobio),
     ocId: record.oc_id ?? null,
     numeroClient: record.numero_client ?? null,
     certificationEtat: certificationState,
@@ -780,7 +780,7 @@ export async function findRecords(numeroBio: string | number): Promise<RecordSum
     .from(parcellaires)
     .leftJoin(parcellairesMetadata, eq(parcellairesMetadata.recordId, parcellaires.recordId))
     .leftJoin(parcelles, and(eq(parcellaires.recordId, parcelles.recordId), isNull(parcelles.deletedAt)))
-    .where(and(eq(parcellaires.numeroBio, Number(numeroBio)), isNull(parcellaires.deletedAt)))
+    .where(and(eq(parcellaires.numeroBio, String(numeroBio)), isNull(parcellaires.deletedAt)))
     .groupBy(parcellaires.recordId, parcellairesMetadata.recordId)
     .orderBy(
       sql`COALESCE(${parcellaires.certificationDateDebut}, ${parcellaires.auditDate}, ${parcellaires.createdAt}) DESC`,

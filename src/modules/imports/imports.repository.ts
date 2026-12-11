@@ -125,7 +125,7 @@ export async function updateImportJobEtat(
       ? (await db.$count(
           parcellaires,
           and(
-            eq(parcellaires.numeroBio, Number(numeroBio)),
+            eq(parcellaires.numeroBio, String(numeroBio)),
             eq(parcellaires.auditDate, auditDate),
             isNull(parcellaires.deletedAt)
           )
@@ -332,7 +332,7 @@ export async function findLastOperatorRecord(
     .leftJoin(parcellairesMetadata, eq(parcellairesMetadata.recordId, parcellaires.recordId))
     .where(
       and(
-        eq(parcellaires.numeroBio, Number(numeroBio)),
+        eq(parcellaires.numeroBio, String(numeroBio)),
         isNull(parcellaires.deletedAt),
         ...operatorRecordConditions({ anneeAudit, statut })
       )

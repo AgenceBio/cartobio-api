@@ -99,7 +99,7 @@ beforeEach(() => {
 
 describe('updateFeature', () => {
   afterEach(async () => {
-    await drizzleDb.delete(schema.parcellaires).where(eq(schema.parcellaires.numeroBio, Number(record.numerobio)))
+    await drizzleDb.delete(schema.parcellaires).where(eq(schema.parcellaires.numeroBio, String(record.numerobio)))
   })
 
   test('successfully update feature', async () => {
@@ -320,7 +320,7 @@ describe('createOrUpdateOperatorRecord', () => {
   afterEach(async () => {
     await drizzleDb
       .delete(schema.parcellaires)
-      .where(eq(schema.parcellaires.numeroBio, Number(recordToUpdate.numerobio)))
+      .where(eq(schema.parcellaires.numeroBio, String(recordToUpdate.numerobio)))
   })
 
   test('returns an explicit error code when a new feature has no geometry', async () => {
@@ -911,7 +911,7 @@ describe('updateAuditRecordState', () => {
   afterEach(async () => {
     await drizzleDb
       .delete(schema.parcellaires)
-      .where(eq(schema.parcellaires.numeroBio, Number(recordToUpdate.numerobio)))
+      .where(eq(schema.parcellaires.numeroBio, String(recordToUpdate.numerobio)))
   })
 
   test('successfully update version name', async () => {
@@ -1640,7 +1640,7 @@ describe('test search with filter', () => {
   })
 
   test('filter on engagment', async () => {
-    await drizzleDb.update(schema.parcellaires).set({ mixite: 'AB' }).where(eq(schema.parcellaires.numeroBio, 2))
+    await drizzleDb.update(schema.parcellaires).set({ mixite: 'AB' }).where(eq(schema.parcellaires.numeroBio, '2'))
 
     let res = await searchControlBodyRecords({
       ocId: 1,

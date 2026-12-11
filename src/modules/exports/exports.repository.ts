@@ -145,7 +145,7 @@ export async function findEmpreintePdf(
     .from(empreintesPdf)
     .where(eq(empreintesPdf.hash, hash))
 
-  return empreinte ? { authentique: true, ...empreinte } : null
+  return empreinte ? { authentique: true, ...empreinte, numeroBio: Number(empreinte.numeroBio) } : null
 }
 
 export async function deleteAttestationsProductions(recordId: string): Promise<void> {
@@ -170,7 +170,7 @@ export async function findPdfRecord(recordId: string): Promise<PdfRecord | null>
   return record ?? null
 }
 
-export async function findExportRows(ocId: number, numeroBios: number[]): Promise<ExportRow[]> {
+export async function findExportRows(ocId: number, numeroBios: string[]): Promise<ExportRow[]> {
   const rows = await db
     .select({
       record_id: parcellaires.recordId,

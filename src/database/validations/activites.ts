@@ -12,7 +12,7 @@ import { productionAttestationStatus } from '../schema/enums.js'
 export const productionAttestationStatusEnumSchema = z.enum(productionAttestationStatus.enumValues)
 
 export const createOperateurEpingleSchema = createInsertSchema(operateursEpingles, {
-  numeroBio: (schema) => schema.int().positive(),
+  numeroBio: (schema) => schema.trim().min(1),
   userId: (schema) => schema.trim().min(1)
 })
   .pick({
@@ -22,7 +22,7 @@ export const createOperateurEpingleSchema = createInsertSchema(operateursEpingle
   .strict()
 
 export const createOperateurConsulteSchema = createInsertSchema(operateursConsultes, {
-  numeroBio: (schema) => schema.int().positive(),
+  numeroBio: (schema) => schema.trim().min(1),
   userId: (schema) => schema.trim().min(1)
 })
   .pick({
@@ -48,7 +48,7 @@ export const updateAttestationProductionSchema = createUpdateSchema(attestations
 
 export const createEmpreintePdfSchema = createInsertSchema(empreintesPdf, {
   hash: (schema) => schema.regex(/^[0-9a-f]{64}$/),
-  numeroBio: (schema) => schema.int().positive()
+  numeroBio: (schema) => schema.trim().min(1)
 })
   .pick({
     hash: true,

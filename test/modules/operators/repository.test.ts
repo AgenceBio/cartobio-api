@@ -11,7 +11,7 @@ import { buildOperator } from '../../factories.js'
 
 async function insertParcellaire(numeroBio: number, certificationEtat: string, anneeReferenceControle = 2025) {
   await db.insert(parcellaires).values({
-    numeroBio,
+    numeroBio: String(numeroBio),
     certificationEtat: certificationEtat as 'CERTIFIED',
     anneeReferenceControle,
     versionNom: `${numeroBio}-${certificationEtat}`
@@ -30,7 +30,7 @@ describe('findDashboardStates', () => {
     await db
       .update(parcellaires)
       .set({ deletedAt: sql`now()` })
-      .where(sql`${parcellaires.numeroBio} = 5`)
+      .where(sql`${parcellaires.numeroBio} = '5'`)
   })
 
   test("regroupe les opérateurs certifiés et en attente pour l'année", async () => {

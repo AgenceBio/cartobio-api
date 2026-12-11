@@ -32,7 +32,7 @@ export async function loadParcellairesFixture(
   await drizzleDb.insert(schema.parcellaires).values(
     data.map((record, i) => ({
       recordId: record.record_id,
-      numeroBio: Number(record.numerobio),
+      numeroBio: String(record.numerobio),
       ocId: record.oc_id == null ? null : Number(record.oc_id),
       certificationEtat: record.certification_state as CertificationEtat,
       certificationDateDebut: record.certification_date_debut,
@@ -52,7 +52,7 @@ export async function loadParcellairesFixture(
       .insert(schema.operateursEpingles)
       .values(
         pinnedRecords.map((numeroBio) => ({
-          numeroBio: Number(numeroBio),
+          numeroBio: String(numeroBio),
           userId: String(userId)
         }))
       )
@@ -92,7 +92,7 @@ export async function loadRecordFixture(
     await drizzleDb.insert(schema.parcellaires).values({
       recordId: record.record_id as string,
       versionNom: record.version_name as string,
-      numeroBio: Number(record.numerobio),
+      numeroBio: String(record.numerobio),
       certificationEtat: record.certification_state as CertificationEtat,
       certificationDateDebut: record.certification_date_debut as string | null,
       certificationDateFin: record.certification_date_fin as string | null,
@@ -115,7 +115,7 @@ export async function loadRecordFixture(
       .insert(schema.operateursEpingles)
       .values(
         pinnedRecords.map((numeroBio) => ({
-          numeroBio: Number(numeroBio),
+          numeroBio: String(numeroBio),
           userId: String(userId)
         }))
       )

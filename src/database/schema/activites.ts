@@ -1,5 +1,4 @@
 import {
-  bigint,
   foreignKey,
   index,
   primaryKey,
@@ -41,7 +40,7 @@ export const empreintesPdf = cartobio.table(
   {
     hash: varchar('hash', { length: 64 }).primaryKey(),
     recordId: uuid('record_id').notNull(),
-    numeroBio: bigint('numero_bio', { mode: 'number' }).notNull(),
+    numeroBio: varchar('numero_bio').notNull(),
     type: productionAttestationType('type').notNull(),
     path: varchar('path', { length: 1_024 }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
@@ -52,7 +51,7 @@ export const empreintesPdf = cartobio.table(
 export const operateursConsultes = cartobio.table(
   'operateurs_consultes',
   {
-    numeroBio: bigint('numero_bio', { mode: 'number' }).notNull(),
+    numeroBio: varchar('numero_bio').notNull(),
     userId: varchar('user_id', { length: 255 }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
   },
@@ -62,7 +61,7 @@ export const operateursConsultes = cartobio.table(
 export const operateursEpingles = cartobio.table(
   'operateurs_epingles',
   {
-    numeroBio: bigint('numero_bio', { mode: 'number' }).notNull(),
+    numeroBio: varchar('numero_bio').notNull(),
     userId: varchar('user_id', { length: 255 }).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
   },

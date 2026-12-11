@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { bigint, date, index, integer, jsonb, smallint, text, uniqueIndex, varchar, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { date, index, integer, jsonb, smallint, text, uniqueIndex, varchar, timestamp, uuid } from 'drizzle-orm/pg-core'
 import { cartobio } from './cartobio.js'
 import { certificationType, metadataSource, mixiteType, parcellaireEventType } from './enums.js'
 import { organismeCertificateur } from './references.js'
@@ -8,7 +8,7 @@ export const parcellaires = cartobio.table(
   'parcellaires',
   {
     recordId: uuid('record_id').primaryKey().defaultRandom(),
-    numeroBio: bigint('numero_bio', { mode: 'number' }).notNull(),
+    numeroBio: varchar('numero_bio').notNull(),
     ocId: integer('oc_id').references(() => organismeCertificateur.id),
     numeroClient: varchar('numero_client'),
     certificationEtat: certificationType('certification_etat').notNull(),

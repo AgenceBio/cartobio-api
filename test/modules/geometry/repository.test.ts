@@ -213,7 +213,7 @@ describe('getGeometryEquals', () => {
   ): Promise<void> {
     await db.insert(parcellaires).values({
       recordId,
-      numeroBio,
+      numeroBio: String(numeroBio),
       auditDate,
       certificationEtat: 'AUDITED',
       versionNom: recordId,

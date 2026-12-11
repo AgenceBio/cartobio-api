@@ -77,6 +77,13 @@ export const agenceBioUserProfileSchema = z.looseObject({
   groupes: z.array(userGroupSchema)
 })
 
+export const agenceBioUtilisateurProfileSchema = z.looseObject({
+  prenom: z.string().nullish(),
+  nom: z.string().nullish(),
+  organismeCertificateurId: z.number().nullish(),
+  groupes: z.array(z.string())
+})
+
 export const agenceBioUserByEmailSchema = z.looseObject({
   id: z.number()
 })

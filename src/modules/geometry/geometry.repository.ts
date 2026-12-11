@@ -87,7 +87,8 @@ export async function findParcellesComparees(oldRecordId: string, newRecordId: s
   const recouvrement = (
     geometry: AnyColumn,
     autre: AnyColumn
-  ): SQL => sql`ST_Intersects(${makeValid(autre)}, ${makeValid(geometry)})
+  ): SQL => sql`${geometry} && ${autre}
+    AND ST_Intersects(${makeValid(autre)}, ${makeValid(geometry)})
     AND ST_Area(ST_Intersection(${makeValid(autre)}, ${makeValid(geometry)})) / ST_Area(${makeValid(geometry)}) > 0.1`
 
   const intersectionArea = sql`ST_Area(ST_Intersection(${makeValid(ancienne.geometry)}, ${makeValid(nouvelle.geometry)}))`
@@ -103,6 +104,7 @@ export async function findParcellesComparees(oldRecordId: string, newRecordId: s
       .innerJoin(
         nouvelle,
         and(
+          sql`${ancienne.geometry} && ${nouvelle.geometry}`,
           sql`ST_Intersects(${makeValid(ancienne.geometry)}, ${makeValid(nouvelle.geometry)})`,
           sql`${intersectionArea} > 0.00000001`
         )

@@ -174,7 +174,7 @@ describe('populateWithRecords()', () => {
 
   it('should expand an AgenceBioOperator with a matching database value', async () => {
     await db.insert(parcellaires).values({
-      numeroBio: 34857,
+      numeroBio: '34857',
       certificationEtat: 'OPERATOR_DRAFT',
       versionNom: 'v1',
       anneeReferenceControle: 2001

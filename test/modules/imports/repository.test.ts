@@ -914,7 +914,7 @@ describe('updateStatus', () => {
 
   test('considère comme une mise à jour un renvoi pour un parcellaire existant', async () => {
     await db.insert(parcellaires).values({
-      numeroBio: 12345,
+      numeroBio: '12345',
       certificationEtat: 'AUDITED',
       versionNom: 'v1',
       auditDate: '2026-09-01',
@@ -933,7 +933,7 @@ describe('updateStatus', () => {
 
   test("considère comme une création un parcellaire existant à une autre date d'audit", async () => {
     await db.insert(parcellaires).values({
-      numeroBio: 12345,
+      numeroBio: '12345',
       certificationEtat: 'AUDITED',
       versionNom: 'v1',
       auditDate: '2025-09-01',

@@ -19,7 +19,7 @@ export type ArchiveOperator = {
 
 export type ExportRow = {
   record_id: string
-  numerobio: number
+  numerobio: string
   version_name: string
   source: string | null
   provenance: string | null

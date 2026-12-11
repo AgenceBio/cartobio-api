@@ -148,7 +148,7 @@ export async function* generatePDF(
       empreintes.push({
         hash: empreintePdf(document),
         recordId,
-        numeroBio: Number(numeroBio),
+        numeroBio: String(numeroBio),
         type: types[index] as AttestationsProductionsType,
         path: filename
       })
@@ -198,12 +198,12 @@ export async function exportDataOcId(
     rows.push(
       ...(await repository.findExportRows(
         ocId,
-        records.slice(index, index + 10000).map(({ numeroBio }) => Number(numeroBio))
+        records.slice(index, index + 10000).map(({ numeroBio }) => String(numeroBio))
       ))
     )
   const byNumeroBio = new Map(records.map((operator) => [String(operator.numeroBio), operator]))
   return rows.map((row) => {
-    const operator = byNumeroBio.get(String(row.numerobio))
+    const operator = byNumeroBio.get(row.numerobio)
     return {
       ...row,
       numeroclient: operator?.notifications?.numeroClient ?? '',

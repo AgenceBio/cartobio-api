@@ -13,7 +13,11 @@ import { InvalidCredentialsApiError } from '../../shared/errors.js'
 import { fetchUserOperators } from '../../clients/agence-bio.client.js'
 import { organismeCertificateurSchema } from '@agencebio/cartobio-types'
 import type { AgenceBioNormalizedOperator, CartoBioUser, OrganismeCertificateur } from '@agencebio/cartobio-types'
-import { agenceBioUserByEmailSchema, agenceBioUserProfileSchema } from '../../clients/agence-bio.types.js'
+import {
+  agenceBioUserByEmailSchema,
+  agenceBioUserProfileSchema,
+  agenceBioUtilisateurProfileSchema
+} from '../../clients/agence-bio.types.js'
 import { parseApiResponse } from '../../clients/clients.utils.js'
 import { HTTP_TIMEOUT } from '../../clients/clients.utils.js'
 import { z } from 'zod'
@@ -66,42 +70,76 @@ const getCertificationBodies = memo(fetchCertificationBodies, {
   cache: new ExpiryMap(24 * oneHour)
 })
 
-export async function getUserProfileById(userId: number): Promise<CartoBioUser> {
-  const [userProfile, certificationBodies] = await Promise.all([
-    get(`${config.get('notifications.endpoint')}/api/users/${userId}`, {
-      timeout: HTTP_TIMEOUT,
+function fetchAgenceBio(path: string): Promise<unknown> {
+  return get(`${config.get('notifications.endpoint')}${path}`, {
+    timeout: HTTP_TIMEOUT,
 
-      headers: { Authorization: config.get('notifications.serviceToken'), Origin: origin }
-    })
-      .json()
-      .then((data) => parseApiResponse(agenceBioUserProfileSchema, data, "l'API Agence Bio")),
-    getCertificationBodies()
-  ])
+    headers: { Authorization: config.get('notifications.serviceToken'), Origin: origin }
+  }).json()
+}
 
+async function toCartoBioUser(
+  id: number,
+  {
+    prenom,
+    nom,
+    organismeCertificateurId
+  }: Pick<z.infer<typeof agenceBioUserProfileSchema>, 'prenom' | 'nom' | 'organismeCertificateurId'>,
+  groups: CartoBioUser['groups']
+): Promise<CartoBioUser> {
   const profile: CartoBioUser = {
-    id: userProfile.id,
-    prenom: userProfile.prenom ?? '',
-    nom: userProfile.nom ?? '',
-    groups: userProfile.groupes.map(({ id, nom }) => ({ id, nom })),
-    mainGroup: { id: userProfile.groupes.at(0)?.id, nom: userProfile.groupes.at(0)?.nom }
+    id,
+    prenom: prenom ?? '',
+    nom: nom ?? '',
+    groups,
+    mainGroup: { id: groups.at(0)?.id, nom: groups.at(0)?.nom }
   }
 
-  if (!userProfile.organismeCertificateurId || isAdmin(profile)) return profile
+  if (!organismeCertificateurId || isAdmin(profile)) return profile
 
+  const certificationBodies = await getCertificationBodies()
   return {
     ...profile,
     organismeCertificateur: {
-      id: userProfile.organismeCertificateurId,
-      nom: certificationBodies.find(({ id }) => userProfile.organismeCertificateurId === id)?.nom ?? ''
+      id: organismeCertificateurId,
+      nom: certificationBodies.find(({ id }) => organismeCertificateurId === id)?.nom ?? ''
     }
   }
 }
 
+export async function getUserProfileById(userId: number): Promise<CartoBioUser> {
+  const userProfile = parseApiResponse(
+    agenceBioUserProfileSchema,
+    await fetchAgenceBio(`/api/users/${userId}`),
+    "l'API Agence Bio"
+  )
+  return toCartoBioUser(
+    userProfile.id,
+    userProfile,
+    userProfile.groupes.map(({ id, nom }) => ({ id, nom }))
+  )
+}
+
 export const getCachedUserProfile = memo(getUserProfileById, { cache: new ExpiryMap(5 * 60 * 1000) })
+
+async function getHistoryProfileById(userId: number): Promise<CartoBioUser> {
+  const userProfile = parseApiResponse(
+    agenceBioUtilisateurProfileSchema,
+    await fetchAgenceBio(`/api/utilisateur/${userId}`),
+    "l'API Agence Bio"
+  )
+  return toCartoBioUser(
+    userId,
+    userProfile,
+    userProfile.groupes.map((nom) => ({ nom }))
+  )
+}
+
+const getCachedHistoryProfile = memo(getHistoryProfileById, { cache: new ExpiryMap(5 * 60 * 1000) })
 
 export async function getHistoryUser(userId: string | number, userRole: string | null): Promise<CartoBioUser> {
   try {
-    return await getCachedUserProfile(Number(userId))
+    return await getCachedHistoryProfile(Number(userId))
   } catch (error) {
     if (error instanceof HTTPError && error.response.statusCode === 404) {
       return {

@@ -104,10 +104,10 @@ describe('findExportRows', () => {
       .set({ deletedAt: sql`now()` })
       .where(sql`${parcelles.recordId} = ${CERTIFIED} AND ${parcelles.id} = '3'`)
 
-    const rows = await findExportRows(999, [99999])
+    const rows = await findExportRows(999, ['99999'])
     const row = rows.find(({ record_id }) => record_id === CERTIFIED)!
 
-    expect(rows.every(({ numerobio }) => numerobio === 99999)).toBe(true)
+    expect(rows.every(({ numerobio }) => numerobio === '99999')).toBe(true)
     expect(row).toMatchObject({
       nombre_parcelles: 2,
       certification_state: 'CERTIFIED',
@@ -126,8 +126,8 @@ describe('findExportRows', () => {
       .set({ deletedAt: sql`now()` })
       .where(eq(parcellaires.recordId, CERTIFIED))
 
-    expect((await findExportRows(999, [99999])).map(({ record_id }) => record_id)).not.toContain(CERTIFIED)
-    expect(await findExportRows(1, [99999])).toEqual([])
+    expect((await findExportRows(999, ['99999'])).map(({ record_id }) => record_id)).not.toContain(CERTIFIED)
+    expect(await findExportRows(1, ['99999'])).toEqual([])
     expect(await findExportRows(999, [])).toEqual([])
   })
 })

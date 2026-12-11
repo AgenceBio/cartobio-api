@@ -9,7 +9,7 @@ export const certificationEtatEnumSchema = z.enum(certificationType.enumValues)
 export type CertificationEtat = z.infer<typeof certificationEtatEnumSchema>
 
 export const createParcellaireSchema = createInsertSchema(parcellaires, {
-  numeroBio: (schema) => schema.int().positive(),
+  numeroBio: (schema) => schema.trim().min(1),
   anneeReferenceControle: (schema) => schema.int().min(2020).max(2100),
   versionNom: (schema) => schema.trim().min(1).max(255),
   numeroClient: () => emptyToNull(z.string().trim()),
@@ -25,7 +25,7 @@ export const createParcellaireSchema = createInsertSchema(parcellaires, {
   .strict()
 
 export const updateParcellaireSchema = createUpdateSchema(parcellaires, {
-  numeroBio: (schema) => schema.int().positive(),
+  numeroBio: (schema) => schema.trim().min(1),
   auditNotesCertif: () => emptyToNull(z.string().trim().max(10_000)),
   auditDemandesOperateur: () => emptyToNull(z.string().trim().max(10_000))
 })

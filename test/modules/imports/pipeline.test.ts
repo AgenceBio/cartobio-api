@@ -70,7 +70,7 @@ describe("pipeline d'import API", () => {
   test('crée le parcellaire, ses parcelles et ses cultures, et termine le job en VALID', async () => {
     const jobId = await runImport(payload())
 
-    const records = await db.select().from(parcellaires).where(eq(parcellaires.numeroBio, 99999))
+    const records = await db.select().from(parcellaires).where(eq(parcellaires.numeroBio, '99999'))
     expect(records).toHaveLength(1)
     expect(records[0]).toMatchObject({
       ocId: 1,
@@ -130,7 +130,7 @@ describe("pipeline d'import API", () => {
       })
     )
 
-    const records = await db.select().from(parcellaires).where(eq(parcellaires.numeroBio, 99999))
+    const records = await db.select().from(parcellaires).where(eq(parcellaires.numeroBio, '99999'))
     expect(records).toHaveLength(1)
     const cultures = await db.select().from(parcelleCultures).where(eq(parcelleCultures.recordId, records[0]!.recordId))
     expect(cultures.map(({ cpf }) => cpf)).toEqual(['01.11.12'])
@@ -154,7 +154,7 @@ describe("pipeline d'import API", () => {
     expect(errors.length).toBeGreaterThan(0)
     expect(errors.every(({ code }) => code === 'INVALID_FORMAT')).toBe(true)
     expect(errors.map(({ message }) => message).join(' ')).toMatch(/champ parcelles incorrect/)
-    expect(await db.select().from(parcellaires).where(eq(parcellaires.numeroBio, 99999))).toEqual([])
+    expect(await db.select().from(parcellaires).where(eq(parcellaires.numeroBio, '99999'))).toEqual([])
     const [stored] = await db
       .select()
       .from(parcellaireImportPayload)
@@ -173,7 +173,7 @@ describe("pipeline d'import API", () => {
       status: 'ERROR',
       resultJob: expect.objectContaining({ message: expect.any(String) })
     })
-    expect(await db.select().from(parcellaires).where(eq(parcellaires.numeroBio, 99999))).toEqual([])
+    expect(await db.select().from(parcellaires).where(eq(parcellaires.numeroBio, '99999'))).toEqual([])
   })
 
   test("journalise un avertissement quand une géométrie invalide est corrigée à l'import", async () => {
@@ -222,7 +222,7 @@ describe("pipeline d'import API", () => {
     )
 
     expect(await findJob(jobId)).toMatchObject({ status: 'DONE', statutJob: 'VALID' })
-    const [record] = await db.select().from(parcellaires).where(eq(parcellaires.numeroBio, 99999))
+    const [record] = await db.select().from(parcellaires).where(eq(parcellaires.numeroBio, '99999'))
     const [parcelle] = await db.select().from(parcelles).where(eq(parcelles.recordId, record!.recordId))
     expect(parcelle).toMatchObject({ statutImportGeom: 'ACCEPTE_NON_CORRIGE', etranger: false })
     expect(parcelle!.commune).toMatch(/^\d{5}$/)
@@ -266,6 +266,6 @@ describe("pipeline d'import API", () => {
         ]
       })
     })
-    expect(await db.select().from(parcellaires).where(eq(parcellaires.numeroBio, 99999))).toEqual([])
+    expect(await db.select().from(parcellaires).where(eq(parcellaires.numeroBio, '99999'))).toEqual([])
   })
 })
