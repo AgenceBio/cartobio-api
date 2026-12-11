@@ -25,7 +25,6 @@ import { isAdmin, isOperatorUser } from './auth.utils.js'
 
 const origin = config.get('notifications.origin')
 const decode = createDecoder()
-const verify = createVerifier({ key: config.get('notifications.publicKey'), requiredClaims: ['exp'] })
 const oneHour = 60 * 60 * 1000
 
 const TOKEN_ISSUER = 'cartobio'
@@ -184,7 +183,12 @@ export function verifyNotificationAuthorization(
   | { error: unknown; decodedToken?: undefined; token?: undefined } {
   const token = (authorizationHeader ?? '').replace(/Bearer /i, '')
   try {
-    return { decodedToken: notificationsTokenSchema.parse(verify(token)), token }
+    return {
+      decodedToken: notificationsTokenSchema.parse(
+        createVerifier({ key: config.get('notifications.publicKey'), requiredClaims: ['exp'] })(token)
+      ),
+      token
+    }
   } catch (error) {
     return { error }
   }

@@ -31,7 +31,7 @@ jobs:
           CARTOBIO_JWT_SECRET: zzzzz
           GEOFOLIA_OAUTH_HOST: https://login.microsoftonline.com
           GEOFOLIA_OAUTH_TENANT: 'test'
-          GEOFOLIA_OAUTH_CLIENT_ID: 'test'
+          GEOFOLIA_OAUTH_CLIENT_ID: '00000000-0000-4000-8000-000000000000'
           GEOFOLIA_OAUTH_CLIENT_SECRET: 'test'
           GEOFOLIA_API_HOST: 'https://test-api.azure-api.net/'
           GEOFOLIA_API_SUBSCRIPTION_KEY: 'test'
