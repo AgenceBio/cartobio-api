@@ -220,7 +220,6 @@ export async function findPdfParcelles(recordId: string, pac: boolean): Promise<
       cultures: sql<CartoBioCulture[]>`COALESCE(json_agg(json_build_object(
         'id', ${parcelleCultures.id},
         'CPF', ${parcelleCultures.cpf},
-        'TYPE', ${parcelleCultures.codeCultureImport},
         'variete', ${parcelleCultures.variete},
         'surface', ${parcelleCultures.surface},
         'unit', ${parcelleCultures.unit},

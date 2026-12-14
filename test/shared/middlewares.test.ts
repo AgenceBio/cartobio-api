@@ -404,10 +404,10 @@ describe('enforceOperator()', () => {
       operators: [{ numeroBio: '11111' }]
     } as never)
 
-    await expect(hook(asFastifyRequest({ params: { numeroBio: '99999' }, user: buildUser() }))).rejects.toThrow(
-      ForbiddenApiError
-    )
-    expect(fetchOperatorByNumeroBio).not.toHaveBeenCalled()
+    const request = asFastifyRequest({ params: { numeroBio: '99999' }, user: buildUser() })
+
+    await expect(hook(request)).rejects.toThrow(ForbiddenApiError)
+    expect(request.operator).toBeFalsy()
   })
 
   test('OC user, no ownership check', async () => {

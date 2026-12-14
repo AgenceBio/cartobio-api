@@ -171,13 +171,19 @@ async function loadOperator(request: FastifyRequest, numeroBio: string | number)
   if (tokenNumeroBio != null && tokenNumeroBio !== String(numeroBio)) throw new ForbiddenApiError(ACCESS_DENIED)
 
   try {
-    if (user && isOperatorUser(user)) {
-      const { operators } = await fetchUserOperators(user.id)
-      if (!operators.some((operator) => String(operator.numeroBio) === String(numeroBio))) {
-        throw new ForbiddenApiError('Accès interdit')
-      }
+    const [userOperators, operator] = await Promise.allSettled([
+      user && isOperatorUser(user) ? fetchUserOperators(user.id) : null,
+      fetchOperatorByNumeroBio(String(numeroBio))
+    ])
+    if (userOperators.status === 'rejected') throw userOperators.reason
+    if (
+      userOperators.value &&
+      !userOperators.value.operators.some((operator) => String(operator.numeroBio) === String(numeroBio))
+    ) {
+      throw new ForbiddenApiError('Accès interdit')
     }
-    request.operator = await fetchOperatorByNumeroBio(String(numeroBio))
+    if (operator.status === 'rejected') throw operator.reason
+    request.operator = operator.value
   } catch (error) {
     if (getResponseStatusCode(error) === 404) throw new NotFoundApiError('Opérateur introuvable')
     throw error

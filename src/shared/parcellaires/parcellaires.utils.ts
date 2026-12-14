@@ -274,12 +274,10 @@ export function toCulture(row: typeof parcelleCultures.$inferSelect): CartoBioCu
   return withoutNulls({
     id: row.id,
     CPF: row.cpf,
-    TYPE: row.codeCultureImport,
     variete: row.variete,
     surface: row.surface === null ? null : Number(row.surface),
     unit: row.unit,
-    date_semis: row.dateSemis,
-    commentaire: row.commentaire
+    date_semis: row.dateSemis
   }) as CartoBioCulture
 }
 

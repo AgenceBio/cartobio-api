@@ -44,8 +44,7 @@ export const cultureSchema = z.object({
   variete: z.string().max(255).nullish(),
   surface: z.union([z.number(), z.string()]).nullish(),
   unit: z.enum(['%', 'ha']).nullish(),
-  date_semis: z.string().max(32).nullish(),
-  commentaire: z.string().max(5000).nullish()
+  date_semis: z.string().max(32).nullish()
 })
 
 const historiqueCultureSchema = z.object({
@@ -244,12 +243,10 @@ export const historyEntrySchema = z.looseObject({
 export const recordCultureSchema = z.looseObject({
   id: z.string().meta({ description: 'Identifiant de la culture' }),
   CPF: z.string().optional().meta({ description: 'Code CPF' }),
-  TYPE: text('Code culture PAC'),
   variete: text('Variété'),
   surface: textOrNumber('Surface de la culture'),
   unit: text('Unité de la surface : `ha` ou `%`'),
-  date_semis: opt(isoDateSchema, 'Date de semis'),
-  commentaire: text('Commentaire')
+  date_semis: opt(isoDateSchema, 'Date de semis')
 })
 
 export const recordHistoriqueCultureSchema = z.looseObject({

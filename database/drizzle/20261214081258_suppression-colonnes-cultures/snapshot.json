@@ -1,0 +1,57 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "28eee7b5-0c2f-4843-ad26-ed54063dc010",
+  "prevIds": [
+    "82271c1d-7fbd-4a75-a6c3-94611e385370"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "cartobio",
+        "parcelle_cultures",
+        "code_culture_import"
+      ],
+      "writes": [
+        "s|col|cartobio.parcelle_cultures.code_culture_import",
+        "n|col|cartobio.parcelle_cultures.code_culture_import",
+        "e|col|cartobio.parcelle_cultures.code_culture_import"
+      ],
+      "reads": [
+        "n|tbl|cartobio.parcelle_cultures",
+        "n|sch|cartobio"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "cartobio",
+        "parcelle_cultures",
+        "commentaire"
+      ],
+      "writes": [
+        "s|col|cartobio.parcelle_cultures.commentaire",
+        "n|col|cartobio.parcelle_cultures.commentaire",
+        "e|col|cartobio.parcelle_cultures.commentaire"
+      ],
+      "reads": [
+        "n|tbl|cartobio.parcelle_cultures",
+        "n|sch|cartobio"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"cartobio\",\"parcelle_cultures\",\"code_culture_import\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"cartobio\",\"parcelle_cultures\",\"commentaire\"]"
+    }
+  ]
+}

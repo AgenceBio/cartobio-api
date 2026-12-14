@@ -33,7 +33,11 @@ const featurePropertiesSchema = z.object({
     .looseObject({ year: z.int(), month: z.int(), day: z.int() })
     .nullable()
     .optional()
-    .transform((date) => (date ? `${date.year}-${date.month}-${date.day}` : undefined)),
+    .transform((date) =>
+      date
+        ? `${date.year}-${String(date.month).padStart(2, '0')}-${String(date.day).padStart(2, '0')}`
+        : undefined
+    ),
   commentaires: z.string().nullable().optional(),
   auditeur_notes: z.string().nullable().optional(),
   annotations: z.preprocess(emptyToUndefined, jsonString(z.array(z.unknown())).optional()),
@@ -144,6 +148,7 @@ async function identifyFiles(file: Promise<MultipartFile | undefined>): Promise<
   const data = await file
   if (!data) throw new InvalidRequestApiError('Aucun fichier transmis.')
   const buffer = await getStreamAsBuffer(data.file)
+  if (data.file.truncated) throw new InvalidRequestApiError('Le fichier est trop volumineux (5 Mo maximum).')
   const fileType = await fileTypeFromBuffer(buffer)
 
   if (fileType?.mime === 'application/zip') {

@@ -169,12 +169,10 @@ async function upsertParcellesCultures(
         recordId,
         parcelleId,
         cpf: blankToNull(culture.CPF),
-        codeCultureImport: blankToNull(culture.TYPE),
         surface: surfaceCulture(culture.surface),
         unit: blankToNull(culture.unit),
         variete: blankToNull(culture.variete),
         dateSemis: dateSemis(culture.date_semis),
-        commentaire: blankToNull(culture.commentaire),
         position
       })
     )
@@ -199,12 +197,10 @@ async function upsertParcellesCultures(
         target: [parcelleCultures.recordId, parcelleCultures.parcelleId, parcelleCultures.id],
         set: {
           cpf: sql`excluded.cpf`,
-          codeCultureImport: sql`excluded.code_culture_import`,
           surface: sql`excluded.surface`,
           unit: sql`excluded.unit`,
           variete: sql`excluded.variete`,
           dateSemis: sql`excluded.date_semis`,
-          commentaire: sql`excluded.commentaire`,
           position: sql`excluded.position`
         }
       })
@@ -529,12 +525,10 @@ export async function copyParcellesFromPreviousRecord(
           recordId: sql`${recordId}::uuid`.as('record_id'),
           parcelleId: parcelleCultures.parcelleId,
           cpf: parcelleCultures.cpf,
-          codeCultureImport: parcelleCultures.codeCultureImport,
           surface: parcelleCultures.surface,
           unit: parcelleCultures.unit,
           variete: parcelleCultures.variete,
           dateSemis: parcelleCultures.dateSemis,
-          commentaire: parcelleCultures.commentaire,
           position: parcelleCultures.position
         })
         .from(parcelleCultures)

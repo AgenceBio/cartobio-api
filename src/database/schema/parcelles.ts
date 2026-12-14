@@ -66,12 +66,10 @@ export const parcelleCultures = cartobio.table(
       .references(() => parcellaires.recordId, { onDelete: 'cascade' }),
     parcelleId: text('parcelle_id').notNull(),
     cpf: varchar('cpf', { length: 64 }),
-    codeCultureImport: varchar('code_culture_import', { length: 64 }),
     surface: numeric('surface', { precision: 12, scale: 4 }),
     unit: varchar('unit', { length: 20 }),
     variete: text('variete'),
     dateSemis: date('date_semis'),
-    commentaire: text('commentaire'),
     position: smallint('position').notNull().default(0)
   },
   (table) => [

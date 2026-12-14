@@ -134,7 +134,7 @@ async function getHistoryProfileById(userId: number): Promise<CartoBioUser> {
   )
 }
 
-const getCachedHistoryProfile = memo(getHistoryProfileById, { cache: new ExpiryMap(5 * 60 * 1000) })
+const getCachedHistoryProfile = memo(getHistoryProfileById, { cache: new ExpiryMap(24 * oneHour) })
 
 export async function getHistoryUser(userId: string | number, userRole: string | null): Promise<CartoBioUser> {
   try {

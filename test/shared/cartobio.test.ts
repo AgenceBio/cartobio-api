@@ -115,7 +115,6 @@ describe('updateFeature', () => {
       cultures: [
         {
           id: '0f9a4b52-6f1d-4a39-9d36-1c8a2b7e5d10',
-          commentaire: 'commentaire parcelle',
           CPF: '01.19.10.8',
           surface: 25,
           unit: '%',

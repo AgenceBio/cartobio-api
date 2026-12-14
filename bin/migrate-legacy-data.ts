@@ -235,12 +235,10 @@ const STEPS: Step[] = [
         record_id: recordId,
         parcelle_id: id,
         cpf: culture.CPF,
-        code_culture_import: culture.TYPE,
         surface: matches(String(culture.surface ?? '').replace(',', '.'), /^\d+(\.\d+)?$/),
         unit: culture.unit,
         variete: culture.variete,
         date_semis: matches(culture.date_semis, /^\d{4}-\d{2}-\d{2}$/),
-        commentaire: culture.commentaire,
         position
       }))
     }

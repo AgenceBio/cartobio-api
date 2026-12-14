@@ -28,7 +28,7 @@ async function httpPlugin(app: FastifyInstance): Promise<void> {
       'If-Unmodified-Since'
     ]
   })
-  await app.register(multipart)
+  await app.register(multipart, { limits: { fileSize: 5 * 1024 * 1024 } })
   await app.register(formBody)
 }
 
