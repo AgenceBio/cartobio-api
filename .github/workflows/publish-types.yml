@@ -40,4 +40,4 @@ jobs:
         if: github.ref == 'refs/heads/test'
         run: |
           npm version "$version-test.${{ github.run_number }}" -w @agencebio/cartobio-types --no-git-tag-version
-          npm publish -w @agencebio/cartobio-types --access public --tag test
+          npm stage publish -w @agencebio/cartobio-types --access public --tag test
