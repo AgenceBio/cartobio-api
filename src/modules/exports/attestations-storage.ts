@@ -3,6 +3,7 @@ import path from 'node:path'
 import {
   DeleteObjectsCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   ListObjectsV2Command,
   PutObjectCommand,
   S3Client
@@ -83,6 +84,17 @@ export async function readAttestation(ref: string): Promise<Buffer> {
   const response = await getS3().send(new GetObjectCommand({ Bucket: object.bucket, Key: object.key }))
   if (!response.Body) throw new Error(`Attestation S3 vide : ${ref}`)
   return Buffer.from(await response.Body.transformToByteArray())
+}
+
+export async function attestationExists(ref: string): Promise<boolean> {
+  const object = parseS3Ref(ref)
+  try {
+    if (!object) await fs.promises.access(ref)
+    else await getS3().send(new HeadObjectCommand({ Bucket: object.bucket, Key: object.key }))
+    return true
+  } catch {
+    return false
+  }
 }
 
 export async function listAttestations(namePrefix = ''): Promise<StoredAttestation[]> {

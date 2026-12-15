@@ -1,4 +1,3 @@
-import { access } from 'node:fs/promises'
 import type { FastifyInstance } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import {
@@ -23,6 +22,7 @@ import { createOrUpdateOperatorRecord } from '../../shared/parcellaires/parcella
 import { requireOperator, requireRecord, requireUser } from '../../shared/request.js'
 import { NotFoundApiError } from '../../shared/errors.js'
 import { outputRecord } from './audits.utils.js'
+import { attestationExists } from '../exports/attestations-storage.js'
 
 export default async function auditRoutes(fastify: FastifyInstance): Promise<void> {
   const app = fastify.withTypeProvider<ZodTypeProvider>()
@@ -41,12 +41,7 @@ export default async function auditRoutes(fastify: FastifyInstance): Promise<voi
         pac ? AttestationsProductionsType.PACCOMPLET : AttestationsProductionsType.COMPLET
       )
 
-      const fileExists = attestation
-        ? await access(attestation.path).then(
-            () => true,
-            () => false
-          )
-        : false
+      const fileExists = attestation ? await attestationExists(attestation.path) : false
 
       return reply.code(200).send({ hasAttestationProduction: fileExists })
     }
