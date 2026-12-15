@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4d09d6d1-7489-40e1-b399-abe63c0ec85f",
+  "prevIds": [
+    "28eee7b5-0c2f-4843-ad26-ed54063dc010"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "cartobio",
+        "parcelles",
+        "numero_parcelles_pac"
+      ],
+      "writes": [
+        "s|col|cartobio.parcelles.numero_parcelles_pac",
+        "n|col|cartobio.parcelles.numero_parcelles_pac",
+        "s|col|cartobio.parcelles.numero_parcelle_pac",
+        "n|col|cartobio.parcelles.numero_parcelle_pac"
+      ],
+      "reads": [
+        "n|tbl|cartobio.parcelles",
+        "n|sch|cartobio"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"cartobio\",\"parcelles\",\"numero_parcelles_pac\"]",
+      "set": {
+        "name": "numero_parcelle_pac"
+      }
+    }
+  ]
+}

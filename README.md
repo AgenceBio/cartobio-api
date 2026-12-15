@@ -5,9 +5,7 @@
 Elle est utilisée par [`cartobio-front`](https://github.com/agencebio/cartobio-front) et aux outils
 métiers des organismes de certification du bio en France.
 
-Cette API est réalisée en node avec [Fastify](https://fastify.dev/) et [swagger-ui](https://swagger.io/tools/swagger-ui/) entre autres et la base de données maintenue avec [db-migrate-pg](https://github.com/db-migrate/pg). Les données sont stockées dans une base [PostgreSQL](https://www.postgresql.org/) avec la cartouche spatiale [PostGIS](https://postgis.net/).
-
-Les erreurs sont centralisées avec [Sentry](https://github.com/getsentry/sentry).
+Cette API est réalisée en node avec [Fastify](https://fastify.dev/) et [swagger-ui](https://swagger.io/tools/swagger-ui/) entre autres et l'ORM [Drizzle](https://orm.drizzle.team/) pour l'accès et les migrations de la base de données. Les données sont stockées dans une base [PostgreSQL](https://www.postgresql.org/) avec la cartouche spatiale [PostGIS](https://postgis.net/).
 
 - [Doc API parcellaire](docs/rfc/001-api-parcellaire.md)
 - [Doc API lecture](docs/rfc/002-api-lecture.md)
@@ -34,8 +32,11 @@ Créer un fichier `.env` inspiré de `.example.env`.
 Démarrer le serveur de données :
 
 ```sh
-docker compose up db --force-recreate
+docker compose -f docker/docker-compose.yml up db-18 --force-recreate
 ```
+
+Le service `db` (PostGIS 15) correspond à l'ancienne base. Il n'est utile que pour
+[migrer les données](#migration-des-données-depuis-lancienne-base).
 
 ### Application
 
@@ -52,11 +53,38 @@ npm install
 Démarrer :
 
 ```sh
-npm start
+# En développement (TypeScript exécuté à la volée, rechargement automatique)
+npm run dev
 
-# Ou en rechargeant automatiquement
-npm run watch
+# Ou en mode production : compilation dans dist/ puis démarrage
+npm run build
+npm start
 ```
+
+Le code est écrit en TypeScript (modules ESM). Les types partagés avec le front
+sont dans le workspace [`packages/cartobio-types`](packages/cartobio-types)
+(publié sur npm sous le nom `@agencebio/cartobio-types`).
+
+La documentation OpenAPI 3.1 est générée à partir des schémas zod.
+
+Vérifier les types et le lint :
+
+```sh
+npm run typecheck
+npm run lint
+```
+
+Les scripts npm sont regroupés par préfixe :
+
+| Préfixe                       | Usage                                                      |
+| ----------------------------- | ---------------------------------------------------------- |
+| `build`, `build:*`            | compilation (`dist/`), types partagés, fonds géographiques |
+| `start`, `dev`                | démarrage en production / en développement                 |
+| `lint`, `format`, `typecheck` | qualité du code                                            |
+| `test`, `test:*`              | tests                                                      |
+| `db:*`                        | migrations de base de données                              |
+| `cron:*`                      | tâches planifiées (crontab des serveurs)                   |
+| `job:*`                       | scripts ponctuels                                          |
 
 Ouvrir :
 
@@ -64,30 +92,81 @@ Ouvrir :
 - http://localhost:8000/api/v2/test
 - http://localhost:8000/api/documentation/static/index.html
 
-💡 Le démarrage du serveur lance automatiquement les migrations du schéma de base de données avec [**db-migrate**](https://db-migrate.readthedocs.io/en/latest/). Se réferrer à sa documentation pour en savoir plus sur les commandes et les API de migration.
+### Base de données
 
-Avec plusieurs instances de l'API, désactiver les migrations au démarrage (`MIGRATIONS_ON_START=false`) et les jouer une seule fois avant de déployer le code :
+Le schéma est décrit avec Drizzle dans [`src/database/schema`](src/database/schema), dans le schéma PostgreSQL `cartobio`.
+Les migrations SQL générées sont dans [`database/drizzle`](database/drizzle).
 
-```sh
-npm run migrate
-```
-
-### Données de tests dans la base
+`npm run dev` et `npm start` appliquent automatiquement les migrations et importent les régions, départements et communes.
 
 ```sh
-# Ajouter
-./node_modules/.bin/db-migrate up
+# Générer une migration après modification du schéma
+npm run db:generate -- nom-de-la-migration
 
-# Retirer
-./node_modules/.bin/db-migrate down
+# Appliquer les migrations
+npm run db:migrate
+
+# Importer régions, départements et communes
+npm run db:seed
+
+# Supprimer les schémas cartobio et drizzle puis rejouer les migrations
+npm run db:reset
 ```
+
+Les écritures en base passent par les validateurs zod de [`src/database/validations`](src/database/validations).
+
+### Contours géographiques
+
+[`bin/build-geo-data.ts`](bin/build-geo-data.ts) (lancé par `npm run dev`, `npm start` et `npm test`) télécharge
+les contours administratifs depuis `etalab-datasets.geo.data.gouv.fr` et vérifie l'empreinte SHA-256 de chaque
+fichier avant de l'utiliser. Un fichier dont l'empreinte diffère est rejeté et le script échoue.
+
+Lors d'un changement de millésime (`GEO_SOURCE`) ou d'une mise à jour des fichiers source, il faut donc mettre à
+jour les constantes `*_SHA256` du script :
+
+```sh
+curl -sL https://etalab-datasets.geo.data.gouv.fr/contours-administratifs/2026/geojson/communes-50m.geojson.gz | sha256sum
+```
+
+Les fichiers déjà générés dans `data/generated` et `data/reference` ne sont pas retéléchargés : les supprimer pour
+forcer la mise à jour.
+
+### Migration des données depuis l'ancienne base
+
+Les migrations `db-migrate` de [`database/old_migrations`](database/old_migrations) sont conservées à titre d'historique :
+elles servent uniquement à amener une ancienne base à jour avant d'en copier les données.
+
+`SOURCE_DATABASE_URL` désigne l'ancienne base, `TARGET_DATABASE_URL` la nouvelle. Ces deux variables ne servent
+qu'au script de copie ; l'application et `npm run db:migrate` utilisent `DATABASE_URL`, qui doit donc pointer sur
+la même base que `TARGET_DATABASE_URL`.
+
+```sh
+# 1. Mettre l'ancienne base à jour (si besoin)
+DATABASE_URL=$SOURCE_DATABASE_URL npm run db:migrate:legacy
+
+# 2. Créer le schéma de la nouvelle base
+npm run db:migrate
+
+# 3. Copier et transformer les données, dans une seule transaction
+npm run db:migrate:data
+# ou, pour vider la base cible avant la copie
+npm run db:migrate:data -- --reset
+
+# 4. Importer régions, départements et communes
+npm run db:seed
+```
+
+La copie refuse de s'exécuter si la base cible contient déjà des parcellaires (sauf avec `--reset`).
 
 ### Exécution des tests
 
-Les test utilisent [Jest](https://jestjs.io/docs/en/getting-started) et [supertest](https://github.com/visionmedia/supertest#readme) pour leur organisation et pour lancer les appels HTTP.
+Les test utilisent [Vitest](https://vitest.dev/) et [supertest](https://github.com/visionmedia/supertest#readme) pour leur organisation et pour lancer les appels HTTP.
 
 ```sh
 npm test
+
+# En continu
+npm run test:watch
 ```
 
 ## Déploiement
@@ -96,7 +175,22 @@ npm test
 
 ### Environnement de préproduction et production
 
-Les GitHub Actions ne construisent plus d'images docker et ne déploient plus l'API.
+GitHub Actions lance les tests (`.github/workflows/test.yml`), l'analyse CodeQL et la publication du paquet
+`@agencebio/cartobio-types` (`.github/workflows/publish-types.yml`). La construction des images Docker et les
+déploiements sont assurés par la CI interne de l'Agence Bio.
+
+`npm start` applique les migrations drizzle avant de lancer l'API : lors d'un déploiement, ne démarrer qu'une seule
+instance à la fois pour éviter que deux migrations s'exécutent en parallèle. Avec plusieurs instances, désactiver les
+migrations au démarrage (`MIGRATIONS_ON_START=false`) et lancer `npm run db:migrate` une seule fois avant le déploiement.
+
+Dès 2 instances de l'API, stocker les attestations PDF en S3 (`ATTESTATIONS_PRODUCTIONS_STORAGE=s3`) : sinon une
+attestation générée sur une instance est introuvable depuis l'autre.
+
+Variables à renseigner par environnement, en plus des secrets :
+
+- `DATABASE_URL` : base PostgreSQL/PostGIS de l'application ;
+- `CORS_ORIGINS` : origines autorisées à appeler l'API (par défaut l'origine de `FRONTEND_URL`,
+  plusieurs valeurs séparées par des virgules).
 
 Pour créer un tag :
 
@@ -127,47 +221,48 @@ L'authentification est assurée grâce à des [jetons JWT](https://jwt.io/), iss
 
 L'application lit les variables définies dans un fichier `.env`.
 
-| Variable                                    | Défaut                                                                | Description                                                                                                                         |
-| ------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `PORT`                                      | `8000`                                                                | Port réseau sur lequel exposer l'application.                                                                                       |
-| `HOST`                                      | `127.0.0.1`                                                           | Interface réseau sur laquelle exposer l'application.                                                                                |
-| `NODE_ENV`                                  | `dev`                                                                 | Environnement d'exécution de l'application (`dev`, `production`, `test`).                                                           |
-| `APP_ENVIRONMENT`                           | `development`                                                         | Environnement fonctionnel de l'application (`development`, `staging`, `production`, `test`).                                        |
-| `FRONTEND_URL`                              | `https://cartobio.agencebio.org`                                      | URL de l'application frontend.                                                                                                      |
-| `DATABASE_URL`                              | `postgresql://docker:docker@localhost:15432/gis`                      | URL de connexion à la base de données PostgreSQL/PostGIS.                                                                           |
-| `CARTOBIO_JWT_SECRET`                       | ``                                                                    | Secret utilisé pour signer et vérifier les JSON Web Tokens (JWT).                                                                   |
-| `DOUANES_BASE_URL`                          | `http://bdd-cartobio/ws`                                              | URL de base du service web des Douanes.                                                                                             |
-| `DOUANES_SOCKS_PROXY`                       | ``                                                                    | Proxy SOCKS5 utilisé pour accéder aux services des Douanes.                                                                         |
-| `GEOFOLIA_API_HOST`                         | `https://prod-geofolink.azure-api.net`                                | URL de base de l'API Geofolia.                                                                                                      |
-| `GEOFOLIA_API_SCOPE`                        | `https://b2cprodgeofolink.onmicrosoft.com/prod-geofolink/.default`    | Scope OAuth utilisé pour obtenir un jeton d'accès à l'API Geofolia.                                                                 |
-| `GEOFOLIA_API_SERVICE_CODE`                 | `FR-CARTOBIO-DATA-FIELDS`                                             | Code du service Geofolia utilisé pour les appels API.                                                                               |
-| `GEOFOLIA_API_SUBSCRIPTION_KEY`             | ``                                                                    | Clé d'abonnement (API Management) pour accéder à l'API Geofolia.                                                                    |
-| `GEOFOLIA_OAUTH_HOST`                       | `https://login.microsoftonline.com/`                                  | Hôte OAuth Microsoft Entra ID (Azure AD).                                                                                           |
-| `GEOFOLIA_OAUTH_TENANT`                     | ``                                                                    | Identifiant du tenant Microsoft Entra ID.                                                                                           |
-| `GEOFOLIA_OAUTH_CLIENT_ID`                  | ``                                                                    | Identifiant du client OAuth Geofolia.                                                                                               |
-| `GEOFOLIA_OAUTH_CLIENT_SECRET`              | ``                                                                    | Secret du client OAuth Geofolia.                                                                                                    |
-| `REPORT_ERRORS`                             | `false` (hors production)                                             | Active ou désactive le reporting des erreurs vers Sentry. En production, la valeur dépend également de la présence de `SENTRY_DSN`. |
-| `SENTRY_DSN`                                | ``                                                                    | DSN Sentry utilisé pour le suivi des erreurs applicatives.                                                                          |
-| `NOTIFICATIONS_AB_ENDPOINT`                 | `https://back.agencebio.org`                                          | Point d'accès au service de notifications de l'Agence Bio.                                                                          |
-| `NOTIFICATIONS_AB_ORIGIN`                   | ``                                                                    | Valeur de l'en-tête `Origin` envoyée au service de notifications.                                                                   |
-| `NOTIFICATIONS_AB_PUBLIC_KEY`               | ``                                                                    | Clé publique utilisée pour vérifier les notifications de l'Agence Bio.                                                              |
-| `NOTIFICATIONS_AB_SERVICE_TOKEN`            | ``                                                                    | Jeton de service utilisé pour authentifier les appels au service de notifications.                                                  |
-| `NOTIFICATIONS_AB_SSO_HOST`                 | `https://preprod-oauth.agencebio.org`                                 | URL du serveur SSO de l'Agence Bio.                                                                                                 |
-| `NOTIFICATIONS_AB_SSO_CLIENT_ID`            | ``                                                                    | Identifiant du client OAuth pour le SSO de l'Agence Bio.                                                                            |
-| `NOTIFICATIONS_AB_SSO_CLIENT_SECRET`        | ``                                                                    | Secret du client OAuth pour le SSO de l'Agence Bio.                                                                                 |
-| `NOTIFICATIONS_AB_SSO_AUTHORIZATION_METHOD` | `header`                                                              | Méthode d'envoi des identifiants OAuth (`header` ou `body`).                                                                        |
-| `NOTIFICATIONS_AB_SSO_CALLBACK_URI`         | `https://cartobio.agencebio.org/api/auth-provider/agencebio/callback` | URI de redirection après authentification auprès du SSO de l'Agence Bio.                                                            |
-| `ATTESTATIONS_PRODUCTIONS_STORAGE`          | `local`                                                               | Stockage des attestations : `local` (répertoire ci-dessous) ou `s3` (bucket partagé, requis dès 2 instances de l'API).              |
-| `ATTESTATIONS_PRODUCTIONS_DIRECTORY`        | `.`                                                                   | Répertoire dans lequel sont stockées les attestations de production.                                                                |
-| `ATTESTATIONS_PRODUCTIONS_S3_ENDPOINT`      | ``                                                                    | Endpoint S3 si hors AWS (ex. MinIO). Vide = AWS.                                                                                    |
-| `ATTESTATIONS_PRODUCTIONS_S3_REGION`        | `us-east-1`                                                           | Région S3.                                                                                                                          |
-| `ATTESTATIONS_PRODUCTIONS_S3_BUCKET`        | ``                                                                    | Bucket des attestations (obligatoire en `s3`, vérifié au démarrage).                                                                                      |
-| `ATTESTATIONS_PRODUCTIONS_S3_PREFIX`        | `attestations/`                                                       | Préfixe des clés dans le bucket, non vide et terminé par `/` (vérifié au démarrage).                                                                                                    |
-| `ATTESTATIONS_PRODUCTIONS_S3_FORCE_PATH_STYLE`| `true`                                                                | Adressage par chemin (MinIO et la plupart des S3 hors AWS).                                                                         |
-| `ATTESTATIONS_PRODUCTIONS_S3_ACCESS_KEY_ID` | ``                                                                    | Clé d'accès S3. Les deux clés ou aucune ; aucune = chaîne d'identifiants par défaut du SDK AWS.                                                                 |
-| `ATTESTATIONS_PRODUCTIONS_S3_SECRET_ACCESS_KEY`| ``                                                                    | Clé secrète S3.                                                                                                                     |
-| `MAIL_URL`                                  | `smtp://localhost:1025`                                               | URL de connexion au serveur SMTP utilisé pour l'envoi des e-mails.                                                                  |
-| `MIGRATIONS_ON_START`                       | `true`                                                                | Joue `db-migrate up` au démarrage (`true` ou `false` seulement, autre valeur = refus). `false` dès 2 instances : migrations via `npm run migrate`, avant le déploiement.                |
+| Variable                                        | Défaut                                                                | Description                                                                                  |
+| ----------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `PORT`                                          | `8000`                                                                | Port réseau sur lequel exposer l'application.                                                |
+| `HOST`                                          | `127.0.0.1`                                                           | Interface réseau sur laquelle exposer l'application.                                         |
+| `NODE_ENV`                                      | `dev`                                                                 | Environnement d'exécution de l'application (`dev`, `production`, `test`).                    |
+| `APP_ENVIRONMENT`                               | `development`                                                         | Environnement fonctionnel de l'application (`development`, `staging`, `production`, `test`). |
+| `FRONTEND_URL`                                  | `https://cartobio.agencebio.org`                                      | URL de l'application frontend.                                                               |
+| `CORS_ORIGINS`                                  | origine de `FRONTEND_URL`                                             | Origines autorisées par CORS, séparées par des virgules (ignoré si `NODE_ENV=dev`).          |
+| `DATABASE_URL`                                  | `postgresql://docker:docker@localhost:25432/cartobio`                 | URL de connexion à la base de données PostgreSQL/PostGIS.                                    |
+| `TARGET_DATABASE_URL`                           | ``                                                                    | URL de la nouvelle base, lue uniquement par `npm run db:migrate:data`.                       |
+| `SOURCE_DATABASE_URL`                           | ``                                                                    | URL de l'ancienne base, lue uniquement par `npm run db:migrate:data`.                        |
+| `CARTOBIO_JWT_SECRET`                           | ``                                                                    | Secret utilisé pour signer et vérifier les JSON Web Tokens (JWT).                            |
+| `DOUANES_BASE_URL`                              | `http://bdd-cartobio/ws`                                              | URL de base du service web des Douanes.                                                      |
+| `DOUANES_SOCKS_PROXY`                           | ``                                                                    | Proxy SOCKS5 utilisé pour accéder aux services des Douanes.                                  |
+| `GEOFOLIA_API_HOST`                             | `https://prod-geofolink.azure-api.net`                                | URL de base de l'API Geofolia.                                                               |
+| `GEOFOLIA_API_SCOPE`                            | `https://b2cprodgeofolink.onmicrosoft.com/prod-geofolink/.default`    | Scope OAuth utilisé pour obtenir un jeton d'accès à l'API Geofolia.                          |
+| `GEOFOLIA_API_SERVICE_CODE`                     | `FR-CARTOBIO-DATA-FIELDS`                                             | Code du service Geofolia utilisé pour les appels API.                                        |
+| `GEOFOLIA_API_SUBSCRIPTION_KEY`                 | ``                                                                    | Clé d'abonnement (API Management) pour accéder à l'API Geofolia.                             |
+| `GEOFOLIA_OAUTH_HOST`                           | `https://login.microsoftonline.com/`                                  | Hôte OAuth Microsoft Entra ID (Azure AD).                                                    |
+| `GEOFOLIA_OAUTH_TENANT`                         | ``                                                                    | Identifiant du tenant Microsoft Entra ID.                                                    |
+| `GEOFOLIA_OAUTH_CLIENT_ID`                      | ``                                                                    | Identifiant du client OAuth Geofolia.                                                        |
+| `GEOFOLIA_OAUTH_CLIENT_SECRET`                  | ``                                                                    | Secret du client OAuth Geofolia.                                                             |
+| `NOTIFICATIONS_AB_ENDPOINT`                     | `https://back.agencebio.org`                                          | Point d'accès au service de notifications de l'Agence Bio.                                   |
+| `NOTIFICATIONS_AB_ORIGIN`                       | ``                                                                    | Valeur de l'en-tête `Origin` envoyée au service de notifications.                            |
+| `NOTIFICATIONS_AB_PUBLIC_KEY`                   | ``                                                                    | Clé publique utilisée pour vérifier les notifications de l'Agence Bio.                       |
+| `NOTIFICATIONS_AB_SERVICE_TOKEN`                | ``                                                                    | Jeton de service utilisé pour authentifier les appels au service de notifications.           |
+| `NOTIFICATIONS_AB_SSO_HOST`                     | _(obligatoire)_                                                       | URL du serveur SSO de l'Agence Bio.                                                          |
+| `NOTIFICATIONS_AB_SSO_CLIENT_ID`                | ``                                                                    | Identifiant du client OAuth pour le SSO de l'Agence Bio.                                     |
+| `NOTIFICATIONS_AB_SSO_CLIENT_SECRET`            | ``                                                                    | Secret du client OAuth pour le SSO de l'Agence Bio.                                          |
+| `NOTIFICATIONS_AB_SSO_AUTHORIZATION_METHOD`     | `header`                                                              | Méthode d'envoi des identifiants OAuth (`header` ou `body`).                                 |
+| `NOTIFICATIONS_AB_SSO_CALLBACK_URI`             | `https://cartobio.agencebio.org/api/auth-provider/agencebio/callback` | URI de redirection après authentification auprès du SSO de l'Agence Bio.                     |
+| `ATTESTATIONS_PRODUCTIONS_DIRECTORY`            | `.`                                                                   | Répertoire dans lequel sont stockées les attestations de production.                         |
+| `ATTESTATIONS_PRODUCTIONS_STORAGE`              | `local`                                                               | Stockage des attestations : `local` (répertoire) ou `s3`.                                    |
+| `ATTESTATIONS_PRODUCTIONS_S3_ENDPOINT`          | ``                                                                    | URL du service S3 (vide = AWS ; ex. MinIO : `https://s3.exemple.org`).                       |
+| `ATTESTATIONS_PRODUCTIONS_S3_REGION`            | `us-east-1`                                                           | Région S3.                                                                                   |
+| `ATTESTATIONS_PRODUCTIONS_S3_BUCKET`            | ``                                                                    | Bucket des attestations (obligatoire en `s3`).                                               |
+| `ATTESTATIONS_PRODUCTIONS_S3_PREFIX`            | `attestations/`                                                       | Préfixe des clés, non vide et terminé par `/`.                                               |
+| `ATTESTATIONS_PRODUCTIONS_S3_FORCE_PATH_STYLE`  | `true`                                                                | Adressage par chemin (`true` pour MinIO et la plupart des S3 hors AWS).                      |
+| `ATTESTATIONS_PRODUCTIONS_S3_ACCESS_KEY_ID`     | ``                                                                    | Clé d'accès S3 (sans clés : identifiants par défaut du SDK AWS).                             |
+| `ATTESTATIONS_PRODUCTIONS_S3_SECRET_ACCESS_KEY` | ``                                                                    | Secret de la clé d'accès S3.                                                                 |
+| `MIGRATIONS_ON_START`                           | `true`                                                                | Applique les migrations au démarrage (`true` ou `false`). `false` dès 2 instances.           |
+| `MAIL_URL`                                      | `smtp://localhost:1025`                                               | URL de connexion au serveur SMTP utilisé pour l'envoi des e-mails.                           |
 
 ## Brancher au Webservice des Douanes
 
@@ -191,21 +286,9 @@ docker run -i --rm postgres:15 psql -v ON_ERROR_STOP=1 -U postgres -h bdd-cartob
 
 **Remarque** : `bdd-cartobio` est un alias de `162.19.57.177` ; le port `5433` correspond à la base de production, et `5434` à la base de préprod.
 
-## Intégration des données du RPG bio
-
-Ces données sont utilisées pour la fonctionnalité d'import en un clic.
-Elles sont basées sur le [dump statique](#générer-les-fonds-de-carte) utilisé pour le fond de carte.
-
-```sh
-ogr2ogr -f PostgreSQL \
-  PG:'postgresql://postgres@bdd-cartobio:5433/postgres' rpg.gpkg \
-  -preserve_fid -nln rpg_bio -nlt POLYGON \
-  --config PG_USE_COPY YES --config OGR_TRUNCATE YES
-```
-
 ## Intégration des données des départements avec le demaine maritime
 
-Ces données sont utilisées lors du déclencheur (`update_communes`) d'ajout de commune à une parcelle afin de trouver la commune la plus proche pour les parcelles aquacoles et de marquer les parcelles frontalières comme `etranger`.
+Ces données (table `cartobio.territoires`) sont utilisées lors de l'ajout de commune à une parcelle afin de trouver la commune la plus proche pour les parcelles aquacoles et de marquer les parcelles frontalières comme `etranger`.
 Elles sont basées sur les géométries des [régions](https://etalab-datasets.geo.data.gouv.fr/contours-administratifs/latest/geojson/) modifiées via QGIS pour rajouter le domaine maritimes francais.
 
 ```sh
@@ -239,7 +322,7 @@ tippecanoe -Z10 -z14 --extend-zooms-if-still-dropping --no-tile-compression --si
 
 </details>
 
-### Génération des fonds de carte Cartobio#
+### Génération des fonds de carte Cartobio
 
 Récuperer le fichier "France entière - gpkg - { année }" sur [data.gouv](https://www.data.gouv.fr/datasets/parcelles-certifiees-en-agriculture-biologique-sur-cartobio)
 
@@ -253,7 +336,7 @@ tippecanoe -Z10 -z14 --extend-zooms-if-still-dropping --no-tile-compression --si
 
 Les fichiers sont ensuite servient via la configuration dans `sites-available`:
 
-```
+```nginx
   location /cartobio-parcelles-2025/ {
     alias /var/www/cartobio-parcelles-2025/;
     add_header Access-Control-Allow-Origin *;
@@ -262,42 +345,36 @@ Les fichiers sont ensuite servient via la configuration dans `sites-available`:
 
 ## Autodétéction des communes
 
-Les communes sont ajoutées automatiquement pour un déclencheur en BDD
-
-Via la fonction :
-
-```sql
-update_communes()
-```
-
-Déclenchée par :
-
-```sql
-BEFORE INSERT OR UPDATE ON cartobio_parcelles
-```
+Quand une parcelle est créée ou que sa géométrie change sans commune renseignée, l'API choisit la commune active
+qui recouvre le plus la parcelle (ou la plus proche). Une parcelle hors des territoires est marquée `etranger`
+(voir `communeEtEtranger` dans [`parcellaires.utils.ts`](src/shared/parcellaires/parcellaires.utils.ts)).
 
 ## Cron
 
-Pour lister les cron:
+Les tâches `cron:*` tournent dans le conteneur de l'API, lancées par la crontab du serveur (`crontab -l` pour
+lister, `crontab -e` pour modifier). Les tâches de purge et `cron:mail-certif` peuvent être relancées sans effet
+de bord ; `cron:mail-hebdo` renvoie le rapport à chaque lancement.
+
+| Tâche                | Effet                                                                                                                                    | Fréquence conseillée |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `cron:import`        | Passe en erreur les imports API bloqués depuis plus d'une heure ; vide les charges utiles d'import (7 jours si valide, 3 mois si refusé) | tous les jours, 2 h  |
+| `cron:clean-records` | Supprime définitivement les parcellaires supprimés depuis plus de 6 mois et les jetons révoqués expirés (`--dry-run` pour simuler)       | tous les jours, 3 h  |
+| `cron:clean-pdf`     | Efface les attestations PDF générées depuis plus de 2 jours (régénérées à la demande)                                                    | tous les jours, 4 h  |
+| `cron:mail-certif`   | Prévient les opérateurs dont un parcellaire certifié a été modifié depuis la dernière notification                                       | tous les jours, 7 h  |
+| `cron:mail-hebdo`    | Envoie à chaque OC le rapport hebdomadaire de ses envois                                                                                 | le lundi, 8 h        |
+
+Exemple de crontab (adapter le nom du conteneur) :
 
 ```sh
-crontab -l
+0 2 * * *  (date && docker exec cartobio-api npm run cron:import)        >> /var/log/cron.log 2>&1
+0 3 * * *  (date && docker exec cartobio-api npm run cron:clean-records) >> /var/log/cron.log 2>&1
+0 4 * * *  (date && docker exec cartobio-api npm run cron:clean-pdf)     >> /var/log/cron.log 2>&1
+0 7 * * *  (date && docker exec cartobio-api npm run cron:mail-certif)   >> /var/log/cron.log 2>&1
+0 8 * * 1  (date && docker exec cartobio-api npm run cron:mail-hebdo)    >> /var/log/cron.log 2>&1
 ```
 
-Pour mettre à jour:
-
-```sh
-crontab -e
-```
-
-Tous les mois les parcellaires marqués comme supprimés (`deleted_at`) depuis plus de 6 mois, sont supprimés dans la base de données.
-
-Le script supprimant les parcellaires est utilisable via `npm run clean-records`
-
-Exemple d'utilisation dans le crontab:
-
-```sh
-* 1 * * * (date && docker exec cartobio-api-test npm run clean-records) >> /var/log/cron.log
-```
+Les scripts ponctuels `job:*` écrivent leurs fichiers de sortie (résultats, numéros bio, lignes à corriger) dans
+`storage/scripts/`, accessible au seul utilisateur du conteneur. Ces fichiers contiennent des données nominatives :
+les supprimer une fois exploités.
 
 </details>
