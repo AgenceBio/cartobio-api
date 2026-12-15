@@ -205,7 +205,7 @@ const STEPS: Step[] = [
         round((${area('largest.polygon')} / 10000)::numeric, 4) AS surface_ha,
         conversion_niveau, engagement_date, commentaire AS commentaire_operateur,
         auditeur_notes AS auditeur_notes_parcelles, from_parcelles, name, numero_pacage, numero_ilot_pac,
-        numero_parcelle_pac AS numero_parcelles_pac, reference_cadastre, code_culture_pac, code_precision_pac,
+        numero_parcelle_pac, reference_cadastre, code_culture_pac, code_precision_pac,
         coalesce(etranger, false) AS etranger, statut_import_geom::text AS statut_import_geom, attente_pac,
         created_at, updated_at, deleted_at::timestamptz AS deleted_at
       FROM ${PARCELLES}
@@ -220,7 +220,7 @@ const STEPS: Step[] = [
       ...parcelle,
       numero_pacage: matches(parcelle.numero_pacage, /^\d{1,9}$/),
       numero_ilot_pac: matches(parcelle.numero_ilot_pac, /^\d{1,4}$/),
-      numero_parcelles_pac: matches(parcelle.numero_parcelles_pac, /^\d{1,4}$/),
+      numero_parcelle_pac: matches(parcelle.numero_parcelle_pac, /^\d{1,4}$/),
       statut_import_geom:
         parcelle.statut_import_geom === 'ACCEPTENONCORRIGE' ? 'ACCEPTE_NON_CORRIGE' : parcelle.statut_import_geom
     })

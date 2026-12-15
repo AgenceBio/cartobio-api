@@ -29,13 +29,13 @@ describe('compareParcellaires', () => {
 
 describe('label', () => {
   test('nomme une parcelle PAC par son îlot et sa parcelle', () => {
-    expect(label({ numeroIlotPac: 3, numeroParcellesPac: 2, name: 'Champ' })).toBe('Ilot 3 Parcelle 2')
-    expect(label({ numeroIlotPac: 3, numeroParcellesPac: null, name: null })).toBe('Ilot 3 Parcelle ?')
+    expect(label({ numeroIlotPac: 3, numeroParcellePac: 2, name: 'Champ' })).toBe('Ilot 3 Parcelle 2')
+    expect(label({ numeroIlotPac: 3, numeroParcellePac: null, name: null })).toBe('Ilot 3 Parcelle ?')
   })
 
   test('utilise le nom, sinon un libellé générique', () => {
-    expect(label({ numeroIlotPac: null, numeroParcellesPac: 2, name: 'Champ' })).toBe('Champ')
-    expect(label({ numeroIlotPac: null, numeroParcellesPac: null, name: null })).toBe('Parcelle')
+    expect(label({ numeroIlotPac: null, numeroParcellePac: 2, name: 'Champ' })).toBe('Champ')
+    expect(label({ numeroIlotPac: null, numeroParcellePac: null, name: null })).toBe('Parcelle')
   })
 })
 

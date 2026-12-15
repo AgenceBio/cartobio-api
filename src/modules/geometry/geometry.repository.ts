@@ -26,7 +26,7 @@ function parcelleColumns<T extends typeof ancienne | typeof nouvelle>(table: T):
   return {
     id: table.id,
     numeroIlotPac: table.numeroIlotPac,
-    numeroParcellesPac: table.numeroParcellesPac,
+    numeroParcellePac: table.numeroParcellePac,
     name: table.name
   }
 }

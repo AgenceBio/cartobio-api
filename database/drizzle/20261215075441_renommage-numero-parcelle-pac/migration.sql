@@ -1,0 +1,1 @@
+ALTER TABLE "cartobio"."parcelles" RENAME COLUMN "numero_parcelles_pac" TO "numero_parcelle_pac";

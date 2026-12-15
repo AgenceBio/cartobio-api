@@ -207,7 +207,7 @@ describe('getGeometryEquals', () => {
       id: string
       geometry: Polygon
       numeroIlotPac?: number
-      numeroParcellesPac?: number
+      numeroParcellePac?: number
       name?: string
     }>
   ): Promise<void> {
@@ -229,12 +229,12 @@ describe('getGeometryEquals', () => {
     await db.delete(parcelles)
     await db.delete(parcellaires)
     await insertRecord(OLD, 1, '2023-06-01', [
-      { id: 'p1', geometry: square(2, 47), numeroIlotPac: 1, numeroParcellesPac: 1 },
+      { id: 'p1', geometry: square(2, 47), numeroIlotPac: 1, numeroParcellePac: 1 },
       { id: 'p2', geometry: square(2.01, 47), name: 'Supprimée' },
       { id: 'p3', geometry: square(2.02, 47) }
     ])
     await insertRecord(NEW, 1, '2024-06-01', [
-      { id: 'q1', geometry: square(2.0002, 47), numeroIlotPac: 1, numeroParcellesPac: 2 },
+      { id: 'q1', geometry: square(2.0002, 47), numeroIlotPac: 1, numeroParcellePac: 2 },
       { id: 'q3', geometry: square(2.02, 47) },
       { id: 'q4', geometry: square(2.03, 47), name: 'Ajoutée' }
     ])

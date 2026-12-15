@@ -240,7 +240,7 @@ export async function findPdfParcelles(recordId: string, pac: boolean): Promise<
       created: parcelles.createdAt,
       engagement_date: parcelles.engagementDate,
       nbilot: parcelles.numeroIlotPac,
-      nbp: parcelles.numeroParcellesPac,
+      nbp: parcelles.numeroParcellePac,
       refcad: parcelles.referenceCadastre,
       geojson: sql<string>`ST_AsGeoJSON(${parcelles.geometry})`,
       minx: sql<number>`ST_XMin(${parcelles.geometry})`,
@@ -258,7 +258,7 @@ export async function findPdfParcelles(recordId: string, pac: boolean): Promise<
         eq(parcelles.recordId, recordId),
         isNull(parcelles.deletedAt),
         pac
-          ? or(and(ne(parcelles.numeroIlotPac, 0), ne(parcelles.numeroParcellesPac, 0)), eq(parcelles.attentePac, true))
+          ? or(and(ne(parcelles.numeroIlotPac, 0), ne(parcelles.numeroParcellePac, 0)), eq(parcelles.attentePac, true))
           : undefined
       )
     )

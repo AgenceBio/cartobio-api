@@ -60,6 +60,42 @@ describe('updateAuditRecordState', () => {
     expect(mockedRepo.updateAuditRecord).not.toHaveBeenCalled()
   })
 
+  test.each([
+    [
+      'début après fin',
+      {},
+      { certification_date_debut: toIsoDate('2026-01-01'), certification_date_fin: toIsoDate('2025-12-31') }
+    ],
+    [
+      'début égal à fin',
+      {},
+      { certification_date_debut: toIsoDate('2025-12-31'), certification_date_fin: toIsoDate('2025-12-31') }
+    ],
+    [
+      'début modifié seul après la fin enregistrée',
+      { certification_date_debut: toIsoDate('2025-01-01'), certification_date_fin: toIsoDate('2025-12-31') },
+      { certification_date_debut: toIsoDate('2026-01-01') }
+    ]
+  ])('refuse des dates de certification incohérentes : %s', async (_, recordDates, patch) => {
+    const record = buildNormalizedRecord(recordDates)
+
+    await expect(updateAuditRecordState({ user: buildOcUser(), record }, patch)).rejects.toMatchObject({
+      statusCode: 400,
+      message:
+        'La date de début de validité du certificat doit être antérieure à la date de fin de validité de celui-ci.'
+    })
+    expect(mockedRepo.updateAuditRecord).not.toHaveBeenCalled()
+  })
+
+  test('accepte des dates de certification valides', async () => {
+    const record = buildNormalizedRecord()
+    const patch = { certification_date_debut: toIsoDate('2025-01-01'), certification_date_fin: toIsoDate('2025-12-31') }
+
+    await updateAuditRecordState({ user: buildOcUser(), record }, patch)
+
+    expect(mockedRepo.updateAuditRecord.mock.calls[0]![2]).toMatchObject(patch)
+  })
+
   test('certifie avec les dates déjà présentes sur le parcellaire et notifie une seule fois', async () => {
     const record = buildNormalizedRecord({
       certification_date_debut: toIsoDate('2025-01-01'),

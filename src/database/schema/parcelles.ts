@@ -36,7 +36,7 @@ export const parcelles = cartobio.table(
     name: text('name'),
     numeroPacage: varchar('numero_pacage', { length: 9 }),
     numeroIlotPac: smallint('numero_ilot_pac'),
-    numeroParcellesPac: smallint('numero_parcelles_pac'),
+    numeroParcellePac: smallint('numero_parcelle_pac'),
     referenceCadastre: text('reference_cadastre').array(),
     codeCulturePac: varchar('code_culture_pac'),
     codePrecisionPac: varchar('code_precision_pac'),

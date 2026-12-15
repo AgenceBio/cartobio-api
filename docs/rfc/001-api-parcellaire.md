@@ -161,11 +161,12 @@ Si le JSON est invalide, ou s'il ne contient pas de tableau `parcelles`, aucun j
 
 ##### Validation des dates du parcellaire
 
-| Cas de refus                      | Code                               | Message d'erreur                         |
-| --------------------------------- | ---------------------------------- | ---------------------------------------- |
-| `dateCertificationDebut` invalide | `INVALID_DATE_CERTIFICATION_DEBUT` | `champ dateCertificationDebut incorrect` |
-| `dateCertificationFin` invalide   | `INVALID_DATE_CERTIFICATION_FIN`   | `champ dateCertificationFin incorrect`   |
-| `dateAudit` invalide              | `INVALID_DATE_AUDIT`               | `champ dateAudit incorrect`              |
+| Cas de refus                                                           | Code                               | Message d'erreur                                                                                            |
+| ---------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `dateCertificationDebut` invalide                                      | `INVALID_DATE_CERTIFICATION_DEBUT` | `champ dateCertificationDebut incorrect`                                                                    |
+| `dateCertificationFin` invalide                                        | `INVALID_DATE_CERTIFICATION_FIN`   | `champ dateCertificationFin incorrect`                                                                      |
+| `dateAudit` invalide                                                   | `INVALID_DATE_AUDIT`               | `champ dateAudit incorrect`                                                                                 |
+| `dateCertificationDebut` postérieure ou égale à `dateCertificationFin` | `INVALID_CERTIFICATION_DATES`      | `La date de début de validité du certificat doit être antérieure à la date de fin de validité de celui-ci.` |
 
 ##### Validation des parcelles
 

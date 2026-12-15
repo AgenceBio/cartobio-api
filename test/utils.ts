@@ -72,7 +72,7 @@ export async function loadParcellairesFixture(
           conversionNiveau: parcelle.conversion_niveau as ConversionNiveau | null,
           engagementDate: parcelle.engagement_date,
           numeroIlotPac: parcelle.numero_ilot_pac ? Number(parcelle.numero_ilot_pac) : null,
-          numeroParcellesPac: parcelle.numero_parcelle_pac ? Number(parcelle.numero_parcelle_pac) : null
+          numeroParcellePac: parcelle.numero_parcelle_pac ? Number(parcelle.numero_parcelle_pac) : null
         }
       })
     )
@@ -137,7 +137,7 @@ export async function loadRecordFixture(
         conversionNiveau: parcelle.conversion_niveau as ConversionNiveau | null,
         engagementDate: parcelle.engagement_date,
         numeroIlotPac: parcelle.numero_ilot_pac ? Number(parcelle.numero_ilot_pac) : null,
-        numeroParcellesPac: parcelle.numero_parcelle_pac ? Number(parcelle.numero_parcelle_pac) : null,
+        numeroParcellePac: parcelle.numero_parcelle_pac ? Number(parcelle.numero_parcelle_pac) : null,
         commentaireOperateur: parcelle.commentaire
       })
       await upsertCultures(

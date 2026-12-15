@@ -633,6 +633,16 @@ describe('parseAPIParcellaire : contrôles complémentaires', () => {
     ['une date de début invalide', { dateCertificationDebut: 'pas-une-date' }, ['INVALID_DATE_CERTIFICATION_DEBUT']],
     ['une date de fin invalide', { dateCertificationFin: '2025-13-45' }, ['INVALID_DATE_CERTIFICATION_FIN']],
     ['sans date de fin', { dateCertificationFin: undefined }, ['MISSING_CERTIFICATION_DATES']],
+    [
+      'une date de début après la date de fin',
+      { dateCertificationDebut: '2026-01-01', dateCertificationFin: '2025-12-31' },
+      ['INVALID_CERTIFICATION_DATES']
+    ],
+    [
+      'une date de début égale à la date de fin',
+      { dateCertificationDebut: '2025-12-31', dateCertificationFin: '2025-12-31' },
+      ['INVALID_CERTIFICATION_DATES']
+    ],
     ["une date d'audit invalide", { dateAudit: 'demain' }, ['INVALID_DATE_AUDIT']],
     ["sans date d'audit", { dateAudit: undefined }, ['INVALID_DATE_AUDIT']]
   ])('signale %s', async (_, overrides, expected) => {

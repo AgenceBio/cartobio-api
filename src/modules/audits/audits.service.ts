@@ -73,12 +73,14 @@ export async function updateAuditRecordState(
   patch: RecordInfosBody & { certification_state?: CertificationState }
 ): Promise<DBOperatorRecordWithParcelles> {
   const { certification_state: state } = patch
-  if (
-    state === CertificationState.CERTIFIED &&
-    (!(patch.certification_date_debut ?? record.certification_date_debut) ||
-      !(patch.certification_date_fin ?? record.certification_date_fin))
-  )
+  const dateDebut = patch.certification_date_debut ?? record.certification_date_debut
+  const dateFin = patch.certification_date_fin ?? record.certification_date_fin
+  if (state === CertificationState.CERTIFIED && (!dateDebut || !dateFin))
     throw new InvalidRequestApiError('Les dates de certification sont manquantes.')
+  if (dateDebut && dateFin && dateDebut >= dateFin)
+    throw new InvalidRequestApiError(
+      'La date de début de validité du certificat doit être antérieure à la date de fin de validité de celui-ci.'
+    )
   const changes: AuditRecordChanges = { updated_at: new Date(), ...patch }
 
   if (record.oc_id === null) {

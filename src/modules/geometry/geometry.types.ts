@@ -11,9 +11,9 @@ export type ParcellaireDates = Pick<
   'auditDate' | 'anneeReferenceControle' | 'createdAt'
 >
 
-export type ParcelleLabel = Pick<typeof parcelles.$inferSelect, 'numeroIlotPac' | 'numeroParcellesPac' | 'name'>
+export type ParcelleLabel = Pick<typeof parcelles.$inferSelect, 'numeroIlotPac' | 'numeroParcellePac' | 'name'>
 
-export type ParcelleColumnKey = 'id' | 'numeroIlotPac' | 'numeroParcellesPac' | 'name'
+export type ParcelleColumnKey = 'id' | 'numeroIlotPac' | 'numeroParcellePac' | 'name'
 
 export type ParcellaireComparable = ParcellaireDates & Pick<typeof parcellaires.$inferSelect, 'recordId' | 'numeroBio'>
 

@@ -119,6 +119,12 @@ export async function parseAPIParcellaire(
       message: 'Opérateur certifié sans dates de certification renseignées',
       code: ImportLogCode.MISSING_CERTIFICATION_DATES
     })
+  } else if (Date.parse(record.dateCertificationDebut) >= Date.parse(record.dateCertificationFin)) {
+    recordErrors.push({
+      message:
+        'La date de début de validité du certificat doit être antérieure à la date de fin de validité de celui-ci.',
+      code: ImportLogCode.INVALID_CERTIFICATION_DATES
+    })
   }
 
   if (isNaN(Date.parse(record.dateAudit ?? ''))) {

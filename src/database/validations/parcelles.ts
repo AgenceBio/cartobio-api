@@ -34,7 +34,7 @@ export const createParcelleSchema = createInsertSchema(parcelles, {
   surfaceHa: () => z.coerce.number().positive().max(1_000_000),
   engagementDate: () => isoDate,
   numeroIlotPac: () => smallint,
-  numeroParcellesPac: () => smallint,
+  numeroParcellePac: () => smallint,
   commentaireOperateur: () => emptyToNull(z.string().trim().max(10_000)),
   auditeurNotesParcelles: () => emptyToNull(z.string().trim().max(10_000)),
   name: () => emptyToNull(z.string().trim().max(1000))
@@ -56,7 +56,7 @@ export const createParcelleAttributesSchema = createParcelleSchema.pick({
   name: true,
   numeroPacage: true,
   numeroIlotPac: true,
-  numeroParcellesPac: true,
+  numeroParcellePac: true,
   referenceCadastre: true,
   codeCulturePac: true,
   codePrecisionPac: true,
@@ -68,7 +68,7 @@ export const updateParcelleSchema = createUpdateSchema(parcelles, {
   surfaceHa: () => z.coerce.number().positive().max(1_000_000),
   engagementDate: () => isoDate,
   numeroIlotPac: () => smallint,
-  numeroParcellesPac: () => smallint
+  numeroParcellePac: () => smallint
 })
   .omit({
     id: true,
