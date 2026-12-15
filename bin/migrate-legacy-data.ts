@@ -4,6 +4,7 @@ import 'dotenv/config'
 import { randomUUID } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
 import pg from 'pg'
+import { fromCodeCpf, fromCodePacStrict } from '@agencebio/rosetta-cultures'
 import { sql } from 'drizzle-orm'
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { annotationCodes, isAnnotationCode } from '../src/database/validations/parcelles.js'
@@ -85,6 +86,15 @@ const metadataSources: Record<string, string> = {
   'copie lors de la résolution de conflits': 'COPIE_CONFLIT'
 }
 
+const toSource = (value: unknown): string | undefined =>
+  metadataSources[
+    String(value ?? '')
+      .trim()
+      .toLowerCase()
+  ]
+
+const sqlList = (values: string[]): string => values.map((value) => `'${value.replaceAll("'", "''")}'`).join(', ')
+
 const STEPS: Step[] = [
   {
     table: 'regions',
@@ -159,12 +169,7 @@ const STEPS: Step[] = [
         return null
       return {
         record_id: recordId,
-        source:
-          metadataSources[
-            String(meta.source ?? '')
-              .trim()
-              .toLowerCase()
-          ] ?? null,
+        source: toSource(meta.source) ?? null,
         source_updated_at: meta.sourceLastUpdate,
         provenance: meta.provenance,
         campagne: matches(String(meta.campagne ?? ''), /^\d{4}$/),
@@ -180,9 +185,12 @@ const STEPS: Step[] = [
     extract: `SELECT record_id, coalesce(created_at, now()) AS created_at, audit_history FROM ${RECORDS}`,
     transform: ({ record_id: recordId, created_at: createdAt, audit_history: history }) =>
       ((history ?? []) as Row[]).map(cleanRow).flatMap((event) => {
-        const type = eventTypes[String(event.type)]
+        const type =
+          eventTypes[String(event.type)] ??
+          (event.type == null && event.state != null ? 'CERTIFICATION_STATE_CHANGE' : undefined)
         if (type === undefined) return []
         const user = (event.user ?? {}) as Row
+        const metadata = event.metadata as Row | undefined
         return {
           record_id: recordId,
           type,
@@ -192,7 +200,7 @@ const STEPS: Step[] = [
           user_role: (user.mainGroup as Row | undefined)?.nom,
           parcelles_id: event.featureIds,
           description: event.description,
-          metadata: event.metadata
+          metadata: metadata && { ...metadata, source: toSource(metadata.source) ?? metadata.source }
         }
       })
   },
@@ -205,7 +213,13 @@ const STEPS: Step[] = [
         round((${area('largest.polygon')} / 10000)::numeric, 4) AS surface_ha,
         conversion_niveau, engagement_date, commentaire AS commentaire_operateur,
         auditeur_notes AS auditeur_notes_parcelles, from_parcelles, name, numero_pacage, numero_ilot_pac,
-        numero_parcelle_pac, reference_cadastre, code_culture_pac, code_precision_pac,
+        numero_parcelle_pac, reference_cadastre,
+        coalesce(nullif(trim(p.code_culture_pac), ''), (
+          SELECT nullif(trim(c.culture->>'TYPE'), '')
+          FROM jsonb_array_elements(coalesce(p.cultures, '[]'::jsonb)) WITH ORDINALITY c(culture, position)
+          WHERE nullif(trim(c.culture->>'TYPE'), '') IS NOT NULL
+          ORDER BY c.position LIMIT 1
+        )) AS code_culture_pac, code_precision_pac,
         coalesce(etranger, false) AS etranger, statut_import_geom::text AS statut_import_geom, attente_pac,
         created_at, updated_at, deleted_at::timestamptz AS deleted_at
       FROM ${PARCELLES}
@@ -234,7 +248,10 @@ const STEPS: Step[] = [
         id: uniqueId(culture.id, seen),
         record_id: recordId,
         parcelle_id: id,
-        cpf: culture.CPF,
+        cpf:
+          (fromCodeCpf(String(culture.CPF ?? ''))?.is_selectable ? culture.CPF : undefined) ??
+          (culture.TYPE ? fromCodePacStrict(String(culture.TYPE))?.code_cpf : undefined) ??
+          culture.CPF,
         surface: matches(String(culture.surface ?? '').replace(',', '.'), /^\d+(\.\d+)?$/),
         unit: culture.unit,
         variete: culture.variete,
@@ -395,7 +412,7 @@ async function run(source: Db, target: Db, step: Step): Promise<Row> {
 }
 
 async function lossReport(source: Db): Promise<Row[]> {
-  const checks: Array<[string, string]> = [
+  const checks: Array<[string, string, string?]> = [
     [
       'parcelles sans id ou sans polygone (ignorées)',
       "p.id = '' OR p.geometry IS NULL OR ST_IsEmpty(ST_CollectionExtract(p.geometry, 3))"
@@ -406,15 +423,25 @@ async function lossReport(source: Db): Promise<Row[]> {
     ],
     ["numéros d'îlot PAC invalides (mis à NULL)", "nullif(p.numero_ilot_pac::text, '') !~ '^\\d{1,4}$'"],
     ['numéros de parcelle PAC invalides (mis à NULL)', "nullif(p.numero_parcelle_pac::text, '') !~ '^\\d{1,4}$'"],
-    ['numéros PACAGE invalides (mis à NULL)', "nullif(p.numero_pacage::text, '') !~ '^\\d{1,9}$'"]
+    ['numéros PACAGE invalides (mis à NULL)', "nullif(p.numero_pacage::text, '') !~ '^\\d{1,9}$'"],
+    [
+      "événements d'historique sans type reconnu (ignorés)",
+      `coalesce(nullif(trim(e->>'type'), ''), '') NOT IN (${sqlList(Object.keys(eventTypes))})
+        AND (nullif(trim(e->>'type'), '') IS NOT NULL OR nullif(trim(e->>'state'), '') IS NULL)`,
+      `${RECORDS}, jsonb_array_elements(coalesce(o.audit_history, '[]'::jsonb)) e`
+    ],
+    [
+      'sources de métadonnées inconnues (mises à NULL)',
+      `nullif(trim(o.metadata->>'source'), '') IS NOT NULL
+        AND lower(trim(o.metadata->>'source')) NOT IN (${sqlList(Object.keys(metadataSources))})`,
+      RECORDS
+    ]
   ]
   return Promise.all(
-    checks.map(async ([perte, condition]) => {
+    checks.map(async ([perte, condition, from = `cartobio_parcelles p JOIN ${RECORDS} USING (record_id)`]) => {
       const {
         rows: [{ total } = { total: 0 }]
-      } = await source.execute<{ total: number }>(
-        `SELECT count(*)::int AS total FROM cartobio_parcelles p JOIN ${RECORDS} USING (record_id) WHERE ${condition}`
-      )
+      } = await source.execute<{ total: number }>(`SELECT count(*)::int AS total FROM ${from} WHERE ${condition}`)
       return { perte, lignes: total }
     })
   )
