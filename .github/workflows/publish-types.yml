@@ -12,6 +12,9 @@ on:
 jobs:
   publish-types:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,18 +32,12 @@ jobs:
       - name: Test if version has been bumped so we can publish new types package
         run: '! npm view @agencebio/cartobio-types@$version version'
         shell: bash
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       # Publish the package if the version has changed
-      - run: npm publish -w @agencebio/cartobio-types --access public
+      - run: npm stage publish -w @agencebio/cartobio-types --access public
         if: github.ref == 'refs/heads/main'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Publish a prerelease on the test dist-tag
         if: github.ref == 'refs/heads/test'
         run: |
           npm version "$version-test.${{ github.run_number }}" -w @agencebio/cartobio-types --no-git-tag-version
           npm publish -w @agencebio/cartobio-types --access public --tag test
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
