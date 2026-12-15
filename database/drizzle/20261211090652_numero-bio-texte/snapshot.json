@@ -1,0 +1,117 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "82271c1d-7fbd-4a75-a6c3-94611e385370",
+  "prevIds": [
+    "986b2bfc-16bb-4ecb-9fc4-76a37050f91a"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "cartobio",
+        "parcellaires",
+        "numero_bio"
+      ],
+      "writes": [
+        "s|colprop|cartobio.parcellaires.numero_bio.type",
+        "s|colprop|cartobio.parcellaires.numero_bio.default"
+      ],
+      "reads": [
+        "n|tbl|cartobio.parcellaires",
+        "n|sch|cartobio",
+        "n|col|cartobio.parcellaires.numero_bio"
+      ],
+      "sqlHash": "99f81f1b9faa740e"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "cartobio",
+        "operateurs_consultes",
+        "numero_bio"
+      ],
+      "writes": [
+        "s|colprop|cartobio.operateurs_consultes.numero_bio.type",
+        "s|colprop|cartobio.operateurs_consultes.numero_bio.default"
+      ],
+      "reads": [
+        "n|tbl|cartobio.operateurs_consultes",
+        "n|sch|cartobio",
+        "n|col|cartobio.operateurs_consultes.numero_bio"
+      ],
+      "sqlHash": "d270b241d7cbe6b3"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "cartobio",
+        "operateurs_epingles",
+        "numero_bio"
+      ],
+      "writes": [
+        "s|colprop|cartobio.operateurs_epingles.numero_bio.type",
+        "s|colprop|cartobio.operateurs_epingles.numero_bio.default"
+      ],
+      "reads": [
+        "n|tbl|cartobio.operateurs_epingles",
+        "n|sch|cartobio",
+        "n|col|cartobio.operateurs_epingles.numero_bio"
+      ],
+      "sqlHash": "a65fe9fa99d3a872"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "cartobio",
+        "empreintes_pdf",
+        "numero_bio"
+      ],
+      "writes": [
+        "s|colprop|cartobio.empreintes_pdf.numero_bio.type",
+        "s|colprop|cartobio.empreintes_pdf.numero_bio.default"
+      ],
+      "reads": [
+        "n|tbl|cartobio.empreintes_pdf",
+        "n|sch|cartobio",
+        "n|col|cartobio.empreintes_pdf.numero_bio"
+      ],
+      "sqlHash": "d743fa37b1d24015"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"cartobio\",\"parcellaires\",\"numero_bio\"]",
+      "set": {
+        "type": "varchar"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"cartobio\",\"operateurs_consultes\",\"numero_bio\"]",
+      "set": {
+        "type": "varchar"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"cartobio\",\"operateurs_epingles\",\"numero_bio\"]",
+      "set": {
+        "type": "varchar"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"cartobio\",\"empreintes_pdf\",\"numero_bio\"]",
+      "set": {
+        "type": "varchar"
+      }
+    }
+  ]
+}

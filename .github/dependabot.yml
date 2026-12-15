@@ -1,29 +1,25 @@
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: 'npm'
+    directory: '/'
     schedule:
-      interval: "weekly"
-    target-branch: "main"
-    ignore:
-      - dependency-name: "file-type"
-      - dependency-name: "get-stream"
-      - dependency-name: "got"
-      - dependency-name: "p-memoize"
-      - dependency-name: "puppeteer"
-      - dependency-name: "socks-proxy-agent"
-      - dependency-name: "strip-bom-stream"
+      interval: 'weekly'
+    target-branch: 'main'
+    cooldown:
+      default-days: 5
 
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: 'npm'
+    directory: '/'
     schedule:
-      interval: "daily"
-    target-branch: "test"
-    ignore:
-      - dependency-name: "file-type"
-      - dependency-name: "get-stream"
-      - dependency-name: "got"
-      - dependency-name: "p-memoize"
-      - dependency-name: "puppeteer"
-      - dependency-name: "socks-proxy-agent"
-      - dependency-name: "strip-bom-stream"
+      interval: 'daily'
+    target-branch: 'test'
+    cooldown:
+      default-days: 5
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    target-branch: 'main'
+    cooldown:
+      default-days: 5

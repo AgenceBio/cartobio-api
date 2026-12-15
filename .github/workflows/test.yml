@@ -7,38 +7,38 @@ on:
       - main
 
 jobs:
-
   node-test:
     services:
       postgres:
-        image: kartoza/postgis:15-3.4
+        image: postgis/postgis:18-3.6
         env:
-          ALLOW_IP_RANGE: "0.0.0.0/0" # we need that to allow 'api' to connect
           POSTGRES_USER: docker
-          POSTGRES_PASS: docker
+          POSTGRES_PASSWORD: docker
+          POSTGRES_DB: cartobio
         ports:
           - 5432:5432
-        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+        options: --health-cmd "pg_isready -U docker -d cartobio" --health-interval 10s --health-timeout 5s --health-retries 5
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version-file: .nvmrc
-    - run: npm clean-install-test
-      env:
-        CI: true
-        NOTIFICATIONS_AB_ENDPOINT: https://preprod-notifications.agencebio.org:444
-        CARTOBIO_JWT_SECRET: zzzzz
-        GEOFOLIA_OAUTH_HOST: https://login.microsoftonline.com
-        GEOFOLIA_OAUTH_TENANT: "test"
-        GEOFOLIA_OAUTH_CLIENT_ID: "test"
-        GEOFOLIA_OAUTH_CLIENT_SECRET: "test"
-        GEOFOLIA_API_HOST: "https://test-api.azure-api.net/"
-        GEOFOLIA_API_SUBSCRIPTION_KEY: "test"
-        NOTIFICATIONS_AB_SSO_CLIENT_ID: "test"
-        NOTIFICATIONS_AB_SSO_CLIENT_SECRET: "test"
-        DATABASE_URL: postgresql://docker:docker@127.0.0.1:5432/gis
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm clean-install-test
+        env:
+          CI: true
+          NOTIFICATIONS_AB_ENDPOINT: https://preprod-notifications.agencebio.org:444
+          CARTOBIO_JWT_SECRET: zzzzz
+          GEOFOLIA_OAUTH_HOST: https://login.microsoftonline.com
+          GEOFOLIA_OAUTH_TENANT: 'test'
+          GEOFOLIA_OAUTH_CLIENT_ID: '00000000-0000-4000-8000-000000000000'
+          GEOFOLIA_OAUTH_CLIENT_SECRET: 'test'
+          GEOFOLIA_API_HOST: 'https://test-api.azure-api.net/'
+          GEOFOLIA_API_SUBSCRIPTION_KEY: 'test'
+          NOTIFICATIONS_AB_SSO_CLIENT_ID: 'test'
+          NOTIFICATIONS_AB_SSO_CLIENT_SECRET: 'test'
+          NOTIFICATIONS_AB_SSO_HOST: https://preprod-oauth.agencebio.org
+          DATABASE_URL: postgresql://docker:docker@127.0.0.1:5432/cartobio
 
-    - name: Coveralls
-      uses: coverallsapp/github-action@v2
+      - name: Coveralls
+        uses: coverallsapp/github-action@v2
