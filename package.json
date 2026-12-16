@@ -108,7 +108,7 @@
     "drizzle-kit": "1.0.0-rc.6",
     "drizzle-orm": "1.0.0-rc.6",
     "expiry-map": "2.0.0",
-    "fast-jwt": "6.3.7",
+    "fast-jwt": "6.3.8",
     "fast-xml-parser": "5.12.1",
     "fastify": "5.12.8",
     "fastify-plugin": "6.0.1",
